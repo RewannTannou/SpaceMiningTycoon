@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="world.planet.PlanetTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2025-11-21T12:51:22.600Z" hostname="LIAKOS" time="0.009">
+  <properties/>
+  <testcase name="testConstructorBasic()" classname="world.planet.PlanetTest" time="0.001"/>
+  <testcase name="testConstructorWithResource()" classname="world.planet.PlanetTest" time="0.0"/>
+  <testcase name="testGetPrimaryFallback()" classname="world.planet.PlanetTest" time="0.0"/>
+  <testcase name="testTravelTime()" classname="world.planet.PlanetTest" time="0.0"/>
+  <testcase name="testGetResearchNeeded()" classname="world.planet.PlanetTest" time="0.0"/>
+  <testcase name="testOnExitPlanetCallback()" classname="world.planet.PlanetTest" time="0.001"/>
+  <testcase name="testPlanetRegistry()" classname="world.planet.PlanetTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

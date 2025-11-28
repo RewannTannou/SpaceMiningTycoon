@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Ressource.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">entities</a> &gt; <span class="el_source">Ressource.java</span></div><h1>Ressource.java</h1><pre class="source lang-java linenums">package entities;
+
+import ui.HUD;
+
+import java.util.Random;
+
+import static game.GameState.currentState;
+
+/**
+ * Représente une ressource exploitable dans le jeu.
+ * Une ressource possède un nom, une fourchette de prix, un poids et
+ * des contraintes d'extraction liées à l'outillage nécessaire.
+ *
+ * Cette classe implémente l'interface {@link IRessource} et centralise
+ * les informations permettant de manipuler la ressource dans les systèmes
+ * de commerce, extraction ou usure des outils.
+ */
+public class Ressource implements IRessource {
+    //region Champs
+
+    /**
+     * Compteur global utilisé pour attribuer un identifiant unique à chaque ressource.
+     */
+<span class="fc" id="L24">    private static int count = 0;</span>
+
+    /**
+     * Identifiant unique de la ressource.
+     */
+<span class="fc" id="L29">    protected final int id = count++;</span>
+
+    /**
+     * Nom de la ressource (ex : &quot;Or&quot;, &quot;Fer&quot;, &quot;Cristal&quot;).
+     */
+    protected String name;
+
+    /**
+     * Prix minimal possible de la ressource.
+     */
+    protected float priceMin;
+
+    /**
+     * Prix maximal possible de la ressource.
+     */
+    protected float priceMax;
+
+    /**
+     * Poids unitaire de la ressource (impacte la capacité du vaisseau).
+     */
+    protected float weight;
+
+    /**
+     * Outil nécessaire pour extraire cette ressource.
+     * Peut-être null si aucun outil spécifique n'est requis.
+     */
+    protected String necessaryTool;
+
+    /**
+     * Impact sur le rendement de l'extraction.
+     */
+    protected float wearingImpact;
+<span class="fc" id="L61">    protected int rendementMax = 3;</span>
+
+    // Mining element \\
+<span class="fc" id="L64">    private static boolean isMining = false;</span>
+<span class="fc" id="L65">    private static float miningProgress = 0;</span>
+<span class="fc" id="L66">    private static float miningSpeed = 0.1f; // Progression par appel de update</span>
+    private static float miningDuration;
+    private static Tool matchingTool;
+<span class="fc" id="L69">    Random random = new Random();</span>
+    // ----&gt;
+
+
+    //endregion
+    //region Constructeur
+
+    /**
+     * Constructeur minimal, utilisé lorsque seul le nom est connu.
+     *
+     * @param name nom de la ressource
+     */
+<span class="fc" id="L81">    public Ressource(String name){</span>
+<span class="fc" id="L82">        this.name = name;</span>
+<span class="fc" id="L83">    }</span>
+
+    /**
+     * Constructeur définissant une fourchette de prix.
+     *
+     * @param name nom de la ressource
+     * @param priceMin prix minimal
+     * @param priceMax prix maximal
+     */
+    public Ressource(String name,float priceMin,float priceMax){
+<span class="fc" id="L93">        this(name);</span>
+<span class="fc" id="L94">        this.priceMin = priceMin;</span>
+<span class="fc" id="L95">        this.priceMax = priceMax;</span>
+<span class="fc" id="L96">    }</span>
+
+    /**
+     * Constructeur avec fourchette de prix et poids.
+     *
+     * @param name nom de la ressource
+     * @param priceMin prix minimal
+     * @param priceMax prix maximal
+     * @param weight poids de la ressource
+     */
+    public Ressource(String name,float priceMin,float priceMax,float weight){
+<span class="fc" id="L107">        this(name, priceMin, priceMax);</span>
+<span class="fc" id="L108">        this.weight = weight;</span>
+<span class="fc" id="L109">    }</span>
+
+    /**
+     * Constructeur ajoutant l'outil nécessaire pour extraire la ressource.
+     *
+     * @param name nom de la ressource
+     * @param priceMin prix minimal
+     * @param priceMax prix maximal
+     * @param weight poids de la ressource
+     * @param necessaryTool outil requis
+     */
+    public Ressource(String name,float priceMin,float priceMax,float weight,String necessaryTool){
+<span class="fc" id="L121">        this(name, priceMin, priceMax, weight);</span>
+<span class="fc" id="L122">        this.necessaryTool = necessaryTool;</span>
+<span class="fc" id="L123">    }</span>
+
+    /**
+     * Constructeur complet incluant l'usure causée à l'outil.
+     *
+     * @param name nom de la ressource
+     * @param priceMin prix minimal
+     * @param priceMax prix maximal
+     * @param weight poids unitaire
+     * @param necessaryTool outil nécessaire pour l'extraction
+     * @param wearingImpact impact d'usure sur l'outil
+     */
+    public Ressource(String name,float priceMin,float priceMax,float weight,String necessaryTool,float wearingImpact){
+<span class="nc" id="L136">        this(name, priceMin, priceMax, weight, necessaryTool);</span>
+<span class="nc" id="L137">        this.wearingImpact = wearingImpact;</span>
+<span class="nc" id="L138">    }</span>
+    //endregion
+
+    //region getteur setteur
+    /** {@inheritDoc} */
+    @Override
+    public String getName(){
+<span class="nc" id="L145">        return name;</span>
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void setName(String name){
+<span class="nc" id="L151">        this.name = name;</span>
+<span class="nc" id="L152">    }</span>
+
+    /** {@inheritDoc} */
+    @Override
+    public float getPriceMin(){
+<span class="nc" id="L157">        return priceMin;</span>
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void setPriceMin(float priceMin){
+<span class="nc" id="L163">        this.priceMin = priceMin;</span>
+<span class="nc" id="L164">    }</span>
+
+    /** {@inheritDoc} */
+    @Override
+    public float getPriceMax(){
+<span class="fc" id="L169">        return priceMax;</span>
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void setPriceMax(float priceMax){
+<span class="nc" id="L175">        this.priceMax = priceMax;</span>
+<span class="nc" id="L176">    }</span>
+    /** {@inheritDoc} */
+    @Override
+    public float getPrice(){
+<span class="nc" id="L180">        return  priceMin + priceMax;</span>
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public float getWeight(){
+<span class="fc" id="L186">        return weight;</span>
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void setWeight(float weight){
+<span class="nc" id="L192">        this.weight = weight;</span>
+<span class="nc" id="L193">    }</span>
+
+    /** {@inheritDoc} */
+    @Override
+    public String getNecessaryTool(){
+<span class="nc" id="L198">        return necessaryTool;</span>
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void setNecessaryTool(String necessaryTool){
+<span class="nc" id="L204">        this.necessaryTool = necessaryTool;</span>
+<span class="nc" id="L205">    }</span>
+
+    /** {@inheritDoc} */
+    @Override
+    public float getWearingImpact(){
+<span class="nc" id="L210">        return wearingImpact;</span>
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void setWearingImpact(float wearingImpact){
+<span class="nc" id="L216">        this.wearingImpact = wearingImpact;</span>
+<span class="nc" id="L217">    }</span>
+
+    public void startMining(HUD hud1) {
+<span class="nc bnc" id="L220" title="All 2 branches missed.">        if (isMining) return;</span>
+<span class="nc" id="L221">        HUD hud = HUD.getHud();</span>
+<span class="nc" id="L222">        isMining = true;</span>
+<span class="nc" id="L223">        miningProgress = 0;</span>
+<span class="nc" id="L224">        matchingTool = null;</span>
+
+<span class="nc" id="L226">        String necessaryTool = this.necessaryTool;</span>
+<span class="nc" id="L227">        System.out.println(&quot;necessaryTool = &quot; + necessaryTool);</span>
+<span class="nc" id="L228">        System.out.println(&quot;miningProgress = &quot; + currentState.ship.getTools());</span>
+
+<span class="nc bnc" id="L230" title="All 2 branches missed.">        for (Tool t : currentState.ship.getTools()) {</span>
+<span class="nc bnc" id="L231" title="All 2 branches missed.">            if (t.getName().equals(necessaryTool)) {</span>
+<span class="nc" id="L232">                matchingTool = t;</span>
+<span class="nc" id="L233">                break;</span>
+            }
+<span class="nc" id="L235">        }</span>
+<span class="nc bnc" id="L236" title="All 2 branches missed.">        if (matchingTool == null) return;</span>
+<span class="nc" id="L237">        int level = matchingTool.getLevel();</span>
+<span class="nc" id="L238">        miningDuration = (2f * currentState.currentPlanet.getDifficulty()) / level;</span>
+
+<span class="nc" id="L240">        hud.startMining();</span>
+<span class="nc" id="L241">        hud.addNotification(&quot;Minage de &quot; + this.name + &quot; en cours...&quot;);</span>
+<span class="nc" id="L242">    }</span>
+
+    public void checkMining(double dt, HUD hud) {
+<span class="nc bnc" id="L245" title="All 2 branches missed.">        if (!isMining) return;</span>
+<span class="nc" id="L246">        miningProgress += dt / miningDuration;</span>
+<span class="nc" id="L247">        hud.updateMiningProgress(miningProgress);</span>
+<span class="nc bnc" id="L248" title="All 2 branches missed.">        if (miningProgress &gt;= 1) {</span>
+<span class="nc bnc" id="L249" title="All 2 branches missed.">            if (matchingTool == null) return;</span>
+<span class="nc" id="L250">            isMining = false;</span>
+<span class="nc" id="L251">            int gain = calculateGain();</span>
+<span class="nc" id="L252">            currentState.ship.addRessource(this, gain);</span>
+<span class="nc" id="L253">            hud.stopMining();</span>
+<span class="nc" id="L254">            hud.addNotification(&quot;Minage terminé ! +&quot; + gain + &quot; &quot; + this.name);</span>
+        }
+
+
+<span class="nc" id="L258">    }</span>
+
+    private int calculateGain() {
+<span class="nc bnc" id="L261" title="All 2 branches missed.">        if (matchingTool == null) return 0;</span>
+<span class="nc" id="L262">        int level = matchingTool.getLevel();</span>
+<span class="nc bnc" id="L263" title="All 2 branches missed.">        if (level &lt; 1) return 0;</span>
+<span class="nc" id="L264">        return random.nextInt(level) + 1;</span>
+    }
+    //endregion
+
+
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

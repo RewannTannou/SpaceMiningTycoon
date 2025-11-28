@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameMenu.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">GameMenu.java</span></div><h1>GameMenu.java</h1><pre class="source lang-java linenums">
+package ui;
+
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+
+public abstract class GameMenu extends VBox {
+<span class="nc" id="L11">    public GameMenu(String title) {</span>
+<span class="nc" id="L12">        this.setAlignment(Pos.CENTER);</span>
+<span class="nc" id="L13">        this.setSpacing((double)20.0F);</span>
+<span class="nc" id="L14">        this.setStyle(&quot;-fx-background-color: rgba(0, 0, 0, 0.8); -fx-padding: 40px; -fx-border-color: white; -fx-border-width: 2;&quot;);</span>
+<span class="nc" id="L15">        this.setPrefWidth((double)400.0F);</span>
+<span class="nc" id="L16">        this.setPrefHeight((double)300.0F);</span>
+<span class="nc" id="L17">        Label titleLabel = new Label(title);</span>
+<span class="nc" id="L18">        titleLabel.setTextFill(Color.WHITE);</span>
+<span class="nc" id="L19">        titleLabel.setFont(new Font((double)28.0F));</span>
+<span class="nc" id="L20">        this.getChildren().add(titleLabel);</span>
+<span class="nc" id="L21">    }</span>
+
+    public void show() {
+<span class="nc" id="L24">        this.setVisible(true);</span>
+<span class="nc" id="L25">    }</span>
+
+    public void hide() {
+<span class="nc" id="L28">        this.setVisible(false);</span>
+<span class="nc" id="L29">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

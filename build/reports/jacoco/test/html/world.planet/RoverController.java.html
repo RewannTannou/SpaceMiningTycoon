@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RoverController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">world.planet</a> &gt; <span class="el_source">RoverController.java</span></div><h1>RoverController.java</h1><pre class="source lang-java linenums">package world.planet;
+
+import javafx.animation.AnimationTimer;
+import javafx.geometry.Point2D;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.Pane;
+import utils.InteractiveZone;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Contrôle le rover visible sur les planètes de type « ferme ».
+ *
+ * &lt;p&gt;
+ * Ce contrôleur gère :
+ * &lt;ul&gt;
+ *     &lt;li&gt;Le déplacement du rover le long d’un chemin prédéfini (type spline).&lt;/li&gt;
+ *     &lt;li&gt;Les entrées clavier (Q/D pour bouger, E pour interagir).&lt;/li&gt;
+ *     &lt;li&gt;Les collisions avec les objets {@link InteractiveZone}.&lt;/li&gt;
+ *     &lt;li&gt;L’exécution d’actions contextuelles lorsque le rover interagit avec une zone.&lt;/li&gt;
+ * &lt;/ul&gt;
+ *
+ * &lt;p&gt;
+ * Le mouvement repose sur un paramètre normalisé {@code t ∈ [0,1]} représentant
+ * la progression sur le chemin. L’interpolation est linéaire entre les points.
+ * &lt;/p&gt;
+ *
+ * &lt;p&gt;&lt;b&gt;Note :&lt;/b&gt; Le rover ne tourne pas en fonction de sa direction.
+ * Seule la position est mise à jour. Toute gestion d’orientation ou d’animation
+ * doit être ajoutée séparément si nécessaire.&lt;/p&gt;
+ */
+public class RoverController {
+
+     /**
+     * Chemin de navigation par défaut du rover.
+     * Tous les calculs de déplacement et d’interpolation se basent sur cette liste.
+     * Les coordonnées doivent être exprimées dans le même repère que le {@link Pane} racine.
+     */
+<span class="nc" id="L42">    private final List&lt;Point2D&gt; DEFAULT_PATH = List.of(</span>
+             new Point2D(583, 692),
+             new Point2D(645, 648),
+             new Point2D(732, 609),
+             new Point2D(791, 589),
+             new Point2D(847, 574),
+             new Point2D(881, 571),
+             new Point2D(940, 570),
+             new Point2D(1008, 570),
+             new Point2D(1073, 580),
+             new Point2D(1126, 591),
+             new Point2D(1175, 610),
+             new Point2D(1231, 635),
+             new Point2D(1274, 659),
+             new Point2D(1308, 684),
+             new Point2D(1334, 706)
+    );
+
+    private AnimationTimer loop;
+<span class="nc" id="L61">    private final Set&lt;KeyCode&gt; keys = new HashSet&lt;&gt;();</span>
+
+<span class="nc" id="L63">    private final List&lt;Point2D&gt; path = DEFAULT_PATH;</span>
+<span class="nc" id="L64">    private final double speed = 150;</span>
+
+    private final ImageView sprite;
+<span class="nc" id="L67">    private double t = 0;</span>
+
+    private final InteractiveController interactions;
+
+    /**
+     * Crée un nouveau contrôleur de rover et ajoute son sprite au panneau fourni.
+     *
+     * @param root Le panneau servant de conteneur visuel pour le rover.
+     *             Le {@link ImageView} du rover y est automatiquement ajouté.
+     *
+     * @param inter Le contrôleur d’interactions utilisé pour détecter
+     *              et gérer les collisions avec les zones interactives.
+     *
+     * @throws RuntimeException si la ressource du sprite du rover ne peut pas être chargée.
+     */
+<span class="nc" id="L82">    public RoverController(Pane root, InteractiveController inter) {</span>
+<span class="nc" id="L83">        this.interactions = inter;</span>
+
+<span class="nc" id="L85">        sprite = new ImageView(new Image(getClass().getResourceAsStream(&quot;/assets/roverV1.png&quot;)));</span>
+<span class="nc" id="L86">        sprite.setFitWidth(118);</span>
+<span class="nc" id="L87">        sprite.setFitHeight(118);</span>
+
+<span class="nc" id="L89">        Point2D p = pointOnPath(0);</span>
+<span class="nc" id="L90">        sprite.setLayoutX(p.getX());</span>
+<span class="nc" id="L91">        sprite.setLayoutY(p.getY());</span>
+<span class="nc" id="L92">        root.getChildren().add(sprite);</span>
+
+<span class="nc" id="L94">        loop = new AnimationTimer() {</span>
+<span class="nc" id="L95">            private long last = 0;</span>
+            @Override
+            public void handle(long now) {
+<span class="nc bnc" id="L98" title="All 2 branches missed.">                if (last &gt; 0) update((now - last)/1e9);</span>
+<span class="nc" id="L99">                last = now;</span>
+<span class="nc" id="L100">            }</span>
+        };
+<span class="nc" id="L102">    }</span>
+
+    /**
+     * Démarre la boucle d’animation du rover.
+     */
+<span class="nc" id="L107">    public void start() { loop.start(); }</span>
+
+    /**
+     * Arrête la boucle d’animation du rover.
+     */
+<span class="nc" id="L112">    public void stop() { loop.stop(); }</span>
+
+    /**
+     * Enregistre un appui sur une touche pour le déplacement ou une interaction.
+     *
+     * @param k la touche pressée.
+     */
+<span class="nc" id="L119">    public void onKeyPressed(KeyCode k) { keys.add(k); }</span>
+
+    /**
+     * Enregistre le relâchement d’une touche.
+     *
+     * @param k la touche relâchée.
+     */
+<span class="nc" id="L126">    public void onKeyReleased(KeyCode k) { keys.remove(k); }</span>
+
+    /**
+     * Met à jour le déplacement du rover et vérifie les interactions.
+     * Le mouvement dépend des touches 'Q' et 'D'.
+     *
+     * @param dt Temps écoulé depuis la dernière frame (en secondes).
+     */
+    private void update(double dt) {
+<span class="nc" id="L135">        double dir = 0;</span>
+<span class="nc bnc" id="L136" title="All 2 branches missed.">        if (keys.contains(KeyCode.Q)) dir = -1;</span>
+<span class="nc bnc" id="L137" title="All 2 branches missed.">        if (keys.contains(KeyCode.D)) dir = 1;</span>
+
+<span class="nc" id="L139">        t += (speed * dt * dir) / totalLength();</span>
+<span class="nc" id="L140">        t = Math.max(0, Math.min(1, t));</span>
+
+<span class="nc" id="L142">        Point2D p = pointOnPath(t);</span>
+<span class="nc" id="L143">        sprite.setLayoutX(p.getX());</span>
+<span class="nc" id="L144">        sprite.setLayoutY(p.getY());</span>
+
+<span class="nc bnc" id="L146" title="All 2 branches missed.">        for (InteractiveZone iz : interactions.getZones()) {</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">            if (sprite.getBoundsInParent().intersects(iz.rect.getBoundsInParent())) {</span>
+<span class="nc" id="L148">                iz.rect.setFill(javafx.scene.paint.Color.color(0,1,0,0.4));</span>
+<span class="nc bnc" id="L149" title="All 2 branches missed.">                if (keys.contains(KeyCode.E)) {</span>
+<span class="nc" id="L150">                    iz.action.run();</span>
+<span class="nc" id="L151">                    keys.remove(KeyCode.E);</span>
+                }
+            } else {
+<span class="nc" id="L154">                iz.rect.setFill(javafx.scene.paint.Color.color(1,1,0,0.25));</span>
+            }
+<span class="nc" id="L156">        }</span>
+<span class="nc" id="L157">    }</span>
+
+    /**
+     * Calcule la longueur totale du chemin de navigation.
+     *
+     * @return La somme de toutes les longueurs de segments.
+     */
+    private double totalLength() {
+<span class="nc" id="L165">        double sum = 0;</span>
+<span class="nc bnc" id="L166" title="All 2 branches missed.">        for (int i=0; i&lt;path.size()-1; i++)</span>
+<span class="nc" id="L167">            sum += path.get(i).distance(path.get(i+1));</span>
+<span class="nc" id="L168">        return sum;</span>
+    }
+
+    /**
+     * Calcule la position du rover pour une valeur normalisée {@code t ∈ [0,1]}.
+     *
+     * &lt;p&gt;
+     * Réalise une interpolation linéaire entre chaque paire de points
+     * jusqu’à atteindre la longueur d’arc cible.
+     * &lt;/p&gt;
+     *
+     * @param t La position normalisée sur le chemin.
+     *
+     * @return Le point interpolé correspondant.
+     */
+    private Point2D pointOnPath(double t) {
+<span class="nc" id="L184">        double L = totalLength();</span>
+<span class="nc" id="L185">        double target = t * L;</span>
+<span class="nc" id="L186">        double acc = 0;</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">        for (int i=0;i&lt;path.size()-1;i++) {</span>
+<span class="nc" id="L188">            Point2D a = path.get(i), b = path.get(i+1);</span>
+<span class="nc" id="L189">            double seg = a.distance(b);</span>
+<span class="nc bnc" id="L190" title="All 2 branches missed.">            if (acc + seg &gt;= target){</span>
+<span class="nc" id="L191">                double alpha = (target - acc)/seg;</span>
+<span class="nc" id="L192">                return a.multiply(1-alpha).add(b.multiply(alpha));</span>
+            }
+<span class="nc" id="L194">            acc += seg;</span>
+        }
+<span class="nc" id="L196">        return path.get(path.size()-1);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

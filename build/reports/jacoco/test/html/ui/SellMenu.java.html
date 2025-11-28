@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SellMenu.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">SellMenu.java</span></div><h1>SellMenu.java</h1><pre class="source lang-java linenums">package ui;
+
+import entities.Ressource;
+import entities.Ship;
+import game.GameState;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.VBox;
+
+import java.util.Map;
+
+import static game.GameState.currentState;
+
+public class SellMenu extends GameMenu {
+    private UpgradeMenu upgradeMenu;
+<span class="nc" id="L19">    private final VBox itemsBox = new VBox(20);</span>
+
+
+    public SellMenu(Ship currentShip, GameState gameState, UpgradeMenu upgradeMenu) {
+<span class="nc" id="L23">        super(&quot;Sell Terminal&quot;);</span>
+<span class="nc" id="L24">        this.upgradeMenu = upgradeMenu;</span>
+
+<span class="nc" id="L26">        this.setPrefSize(960, 1080);</span>
+<span class="nc" id="L27">        this.setAlignment(Pos.TOP_CENTER);</span>
+<span class="nc" id="L28">        this.setSpacing(30);</span>
+<span class="nc" id="L29">        this.setPadding(new Insets(30, 0, 30, 0));</span>
+<span class="nc" id="L30">        this.setStyle(&quot;-fx-background-color: rgba(0, 0, 0, 0.2);&quot;</span>
+                + &quot;-fx-border-color: rgba(0,255,255,0.25);&quot;
+                + &quot;-fx-border-width: 2 1 2 2;&quot;
+                + &quot;-fx-effect: dropshadow(gaussian, black, 30, 0.5, 0, 0);&quot;);
+
+<span class="nc" id="L35">        ScrollPane scrollPane = new ScrollPane(itemsBox);</span>
+<span class="nc" id="L36">        scrollPane.setFitToWidth(true);</span>
+<span class="nc" id="L37">        scrollPane.setMaxHeight(700);</span>
+<span class="nc" id="L38">        scrollPane.setStyle(&quot;-fx-background: transparent;&quot;</span>
+                + &quot;-fx-background-color: transparent;&quot;
+                + &quot;-fx-padding: 10;&quot;);
+
+<span class="nc" id="L42">        itemsBox.setFillWidth(false);</span>
+<span class="nc" id="L43">        itemsBox.setAlignment(Pos.TOP_CENTER);</span>
+
+<span class="nc" id="L45">        this.getChildren().add(scrollPane);</span>
+
+<span class="nc" id="L47">        Button sellAll = new Button(&quot;Sell All&quot;);</span>
+<span class="nc" id="L48">        sellAll.setStyle(&quot;-fx-font-size: 20px;&quot;</span>
+                + &quot;-fx-padding: 10 40;&quot;
+                + &quot;-fx-background-color: linear-gradient(to bottom, #330000, #660000);&quot;
+                + &quot;-fx-text-fill: white;&quot;
+                + &quot;-fx-background-radius: 20;&quot;
+                + &quot;-fx-effect: dropshadow(gaussian, black, 10, 0.4, 0, 0);&quot;);
+
+<span class="nc" id="L55">        sellAll.setOnAction(e -&gt; {</span>
+<span class="nc" id="L56">            gameState.ship.sellAll(gameState);</span>
+<span class="nc" id="L57">            refresh(currentShip, gameState);</span>
+<span class="nc bnc" id="L58" title="All 2 branches missed.">            if (upgradeMenu != null) upgradeMenu.refresh();</span>
+<span class="nc" id="L59">        });</span>
+
+<span class="nc" id="L61">        this.getChildren().add(sellAll);</span>
+
+<span class="nc" id="L63">        refresh(currentShip, gameState);</span>
+<span class="nc" id="L64">    }</span>
+
+    public void refresh(Ship currentShip, GameState state) {
+<span class="nc" id="L67">        itemsBox.getChildren().clear();</span>
+
+<span class="nc bnc" id="L69" title="All 4 branches missed.">        if (countAllRessourcesSelled(state.ship) &gt;= 50 &amp;&amp; state.researchLevel &lt; 3)</span>
+<span class="nc" id="L70">            state.researchLevel++;</span>
+
+<span class="nc bnc" id="L72" title="All 4 branches missed.">        if (countAllRessourcesSelled(state.ship) &gt;= 200 &amp;&amp; state.researchLevel &lt; 4)</span>
+<span class="nc" id="L73">            state.researchLevel++;</span>
+
+<span class="nc" id="L75">        Map&lt;Ressource, Integer&gt; inventory = currentShip.getInventory();</span>
+
+<span class="nc bnc" id="L77" title="All 2 branches missed.">        if (inventory.isEmpty()) {</span>
+<span class="nc" id="L78">            Label empty = new Label(&quot;No resources to sell.&quot;);</span>
+<span class="nc" id="L79">            empty.setStyle(&quot;-fx-font-size: 20px; -fx-text-fill: white;&quot;);</span>
+<span class="nc" id="L80">            itemsBox.getChildren().add(empty);</span>
+<span class="nc" id="L81">            return;</span>
+        }
+
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        for (Map.Entry&lt;Ressource, Integer&gt; entry : inventory.entrySet()) {</span>
+<span class="nc" id="L85">            addRessourceItem(entry.getKey(), entry.getValue(), currentShip, state);</span>
+<span class="nc" id="L86">        }</span>
+<span class="nc" id="L87">    }</span>
+
+    private void addRessourceItem(Ressource r, int quantity, Ship ship, GameState state) {
+<span class="nc" id="L90">        Label label = new Label(r.getName() + &quot; ×&quot; + quantity + &quot;  |  Cost: &quot; + r.getPriceMax() + &quot; credits/unit&quot;);</span>
+<span class="nc" id="L91">        label.setStyle(&quot;-fx-font-size: 20px;&quot;</span>
+                + &quot;-fx-font-weight: bold;&quot;
+                + &quot;-fx-text-fill: #00E5FF;&quot;
+                + &quot;-fx-effect: dropshadow(gaussian, #003344, 5, 0.5, 0, 0);&quot;);
+
+<span class="nc" id="L96">        Button sellBtn = new Button(&quot;Sell&quot;);</span>
+<span class="nc" id="L97">        sellBtn.setStyle(&quot;-fx-font-size: 16px;&quot;</span>
+                + &quot;-fx-padding: 8 25;&quot;
+                + &quot;-fx-background-color: linear-gradient(to bottom, #003344, #00AACC);&quot;
+                + &quot;-fx-text-fill: white;&quot;
+                + &quot;-fx-background-radius: 15;&quot;
+                + &quot;-fx-effect: dropshadow(gaussian, #003344, 8, 0.4, 0, 1);&quot;);
+
+<span class="nc" id="L104">        sellBtn.setOnAction(e -&gt; {</span>
+<span class="nc" id="L105">            state.credits += quantity * r.getPriceMax();</span>
+<span class="nc" id="L106">            ship.removeRessource(r, quantity);</span>
+<span class="nc" id="L107">            refresh(ship, state);</span>
+<span class="nc bnc" id="L108" title="All 2 branches missed.">            if (upgradeMenu != null) upgradeMenu.refresh();</span>
+<span class="nc" id="L109">        });</span>
+
+<span class="nc" id="L111">        VBox card = new VBox(10, label, sellBtn);</span>
+<span class="nc" id="L112">        card.setAlignment(Pos.CENTER);</span>
+<span class="nc" id="L113">        card.setPadding(new Insets(20, 20, 25, 20));</span>
+<span class="nc" id="L114">        card.setPrefWidth(760);</span>
+<span class="nc" id="L115">        card.setMaxWidth(760);</span>
+<span class="nc" id="L116">        card.setStyle(&quot;-fx-background-color: rgba(0, 20, 40, 0.6);&quot;</span>
+                + &quot;-fx-background-radius: 15;&quot;
+                + &quot;-fx-border-radius: 15;&quot;
+                + &quot;-fx-border-color: rgba(0, 255, 255, 0.3);&quot;
+                + &quot;-fx-border-width: 1.5;&quot;
+                + &quot;-fx-effect: dropshadow(gaussian, black, 15, 0.3, 0, 0);&quot;);
+
+<span class="nc" id="L123">        itemsBox.getChildren().add(card);</span>
+<span class="nc" id="L124">    }</span>
+
+    public static int countAllRessourcesSelled(Ship ship) {
+<span class="nc" id="L127">        int total = 0;</span>
+<span class="nc bnc" id="L128" title="All 2 branches missed.">        for (Map.Entry&lt;Ressource, Integer&gt; entry : ship.getInventory().entrySet()) {</span>
+<span class="nc" id="L129">            total += entry.getValue();</span>
+<span class="nc" id="L130">        }</span>
+<span class="nc" id="L131">        return total;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

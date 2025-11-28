@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Inventory.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">utils</a> &gt; <span class="el_source">Inventory.java</span></div><h1>Inventory.java</h1><pre class="source lang-java linenums">package utils;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Classe générique représentant un inventaire pouvant stocker des objets de type {@code T}.
+ * &lt;p&gt;
+ * Elle gère l'ajout et la suppression d'objets en prenant en compte un poids maximal
+ * total (capacité), et fournit un accès aux éléments stockés.
+ * &lt;/p&gt;
+ *
+ * @param &lt;T&gt; le type des objets stockés dans l'inventaire
+ */
+public class Inventory&lt;T&gt; {
+
+    /** Map interne associant chaque élément à sa quantité */
+<span class="fc" id="L19">    private final Map&lt;T, Integer&gt; items = new HashMap&lt;&gt;();</span>
+    /** Capacité maximale de l'inventaire */
+    private final float capacity;
+
+    /** Poids total actuellement stocké */
+<span class="fc" id="L24">    private float currentWeight = 0;</span>
+
+    /** Fournisseur de poids pour le type générique T */
+    private WeightProvider&lt;T&gt; weightProvider;
+
+    /**
+     * Crée un nouvel inventaire avec une capacité maximale et un fournisseur de poids.
+     *
+     * @param capacity le poids maximum que l'inventaire peut contenir
+     * @param weightProvider un fournisseur de poids pour les éléments de type {@code T}
+     */
+<span class="fc" id="L35">    public Inventory(float capacity, WeightProvider&lt;T&gt; weightProvider) {</span>
+<span class="fc" id="L36">        this.capacity = capacity;</span>
+<span class="fc" id="L37">        this.weightProvider = weightProvider;</span>
+<span class="fc" id="L38">    }</span>
+
+    /**
+     * Ajoute un certain nombre d'éléments à l'inventaire.
+     *
+     * @param item l'élément à ajouter
+     * @param quantity la quantité à ajouter
+     * @return {@code true} si l'ajout a réussi, {@code false} sinon (poids dépassé ou quantité invalide)
+     */
+    public boolean add(T item, int quantity) {
+<span class="pc bpc" id="L48" title="2 of 4 branches missed.">        if (item == null || quantity &lt;= 0) return false;</span>
+<span class="fc" id="L49">        float addedWeight = weightProvider.getWeight(item) * quantity;</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (currentWeight + addedWeight &gt; capacity) return false;</span>
+
+<span class="fc" id="L52">        currentWeight += addedWeight;</span>
+<span class="fc" id="L53">        items.put(item, items.getOrDefault(item, 0) + quantity);</span>
+<span class="fc" id="L54">        return true;</span>
+    }
+
+    /**
+     * Supprime un certain nombre d'éléments de l'inventaire.
+     *
+     * @param item l'élément à supprimer
+     * @param quantity la quantité à supprimer
+     * @return {@code true} si la suppression a réussi, {@code false} sinon (élément absent ou quantité invalide)
+     */
+    public boolean remove(T item, int quantity) {
+<span class="pc bpc" id="L65" title="2 of 4 branches missed.">        if (!items.containsKey(item) || quantity &lt;= 0) return false;</span>
+
+<span class="fc" id="L67">        int currentQty = items.get(item);</span>
+<span class="fc" id="L68">        currentWeight -= weightProvider.getWeight(item) * Math.min(quantity, currentQty);</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">        if (currentQty &lt;= quantity) items.remove(item);</span>
+<span class="fc" id="L70">        else items.put(item, currentQty - quantity);</span>
+<span class="fc" id="L71">        return true;</span>
+    }
+
+    /**
+     * Retourne un ensemble de toutes les entrées de l'inventaire (élément et quantité).
+     *
+     * @return un {@link Set} des entrées de l'inventaire
+     */
+<span class="fc" id="L79">    public Set&lt;Map.Entry&lt;T, Integer&gt;&gt; entrySet() { return items.entrySet(); }</span>
+
+    /**
+     * Vide complètement l'inventaire et réinitialise le poids total.
+     */
+    public void clear() {
+<span class="fc" id="L85">        items.clear();</span>
+<span class="fc" id="L86">        currentWeight = 0;</span>
+<span class="fc" id="L87">    }</span>
+
+    /**
+     * Retourne le poids total actuellement stocké dans l'inventaire.
+     * @return le poids total
+     */
+<span class="fc" id="L93">    public float getCurrentWeight() { return currentWeight; }</span>
+
+    /**
+     * Retourne la capacité maximale de l'inventaire.
+     * @return la capacité maximale
+     */
+<span class="nc" id="L99">    public float getCapacity() { return capacity; }</span>
+
+    /**
+     * Interface pour fournir le poids des objets stockés dans l'inventaire.
+     * @param &lt;T&gt; le type des objets pour lesquels le poids est fourni
+     */
+    public interface WeightProvider&lt;T&gt; {
+
+        /**
+         * Retourne le poids d'un objet.
+         *
+         * @param item l'objet dont on souhaite connaître le poids
+         * @return le poids de l'objet
+         */
+        float getWeight(T item);
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

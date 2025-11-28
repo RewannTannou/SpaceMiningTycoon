@@ -1,0 +1,453 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Planet.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">world.planet</a> &gt; <span class="el_source">Planet.java</span></div><h1>Planet.java</h1><pre class="source lang-java linenums">    package world.planet;
+
+    import entities.Ressource;
+    import game.GameState;
+    import javafx.scene.Scene;
+    import javafx.scene.input.KeyCode;
+    import javafx.scene.layout.Pane;
+    import ui.SellMenu;
+    import ui.UpgradeMenu;
+    import utils.InteractiveZone;
+
+    import java.util.ArrayList;
+    import java.util.List;
+
+    import ui.HUD;
+    import javafx.scene.canvas.Canvas;
+    import javafx.scene.canvas.GraphicsContext;
+    import javafx.animation.AnimationTimer;
+
+    import static game.GameState.currentState;
+    import entities.Ressource;
+    import screens.GameScene;
+
+    /**
+     * Représente une planète explorable dans l’univers du jeu.
+     * &lt;p&gt;
+     * Une instance de {@code Planet} regroupe l’ensemble des informations de gameplay
+     * (niveau requis, difficulté, ressource locale), les assets visuels et audio,
+     * les zones interactives ainsi que les différents contrôleurs nécessaires
+     * à la construction et au fonctionnement de la scène.
+     *
+     * &lt;p&gt;
+     * Concrètement, cette classe prend en charge :
+     * &lt;ul&gt;
+     *     &lt;li&gt;le chargement de l’arrière-plan, des éléments de décor et de l’ambiance sonore ;&lt;/li&gt;
+     *     &lt;li&gt;la construction de la scène JavaFX via {@link PlanetView} ;&lt;/li&gt;
+     *     &lt;li&gt;l’initialisation des interactions utilisateur et du rover ;&lt;/li&gt;
+     *     &lt;li&gt;la gestion des événements d’entrée et de sortie de la planète ;&lt;/li&gt;
+     *     &lt;li&gt;les informations descriptives liées à la ressource et au type de lune.&lt;/li&gt;
+     * &lt;/ul&gt;
+     *
+     * Une fois la planète chargée, la scène JavaFX peut être récupérée via {@link #getPlanetScene()}.
+     */
+    public class Planet {
+
+        private static final double VIRTUAL_WIDTH = 1920;
+        private static final double VIRTUAL_HEIGHT = 1080;
+
+<span class="fc" id="L49">        private static List&lt;Planet&gt; planets = new ArrayList&lt;&gt;();</span>
+
+        // Données de gameplay
+        private String name;
+        private int requiredLevel;
+        private int difficulty;
+        private Ressource planetResource;
+        private MoonType moonType;
+        private int timeTravelling;
+
+        // Données visuelles et audio
+        private String backgroundPath;
+        private List&lt;?&gt; decorList;
+        private String audioPath;
+        private List&lt;InteractiveZone&gt; zones;
+
+        // Composants
+        private PlanetView view;
+        private PlanetAudio audio;
+        private PlanetAssetsLoader loader;
+        private InteractiveController interactions;
+        private RoverController rover;
+
+        // Events
+        private Runnable onEnterPlanet;
+        private Runnable onExitPlanet;
+
+        // Scene exposée
+        private Scene planetScene;
+
+        private AnimationTimer loop;
+        private Canvas hudCanvas;
+        private GraphicsContext gc;
+        private HUD hud;
+
+        // Enum
+<span class="fc" id="L85">        public enum MoonType { MECHANICAL, MARKET, FARM }</span>
+
+        // === Constructeurs ===
+
+        /**
+         * Crée une planète contenant uniquement les données de gameplay.
+         *
+         * @param name           nom de la planète
+         * @param requiredLevel  niveau minimum requis pour y accéder
+         * @param difficulty     difficulté de la planète
+         * @param moonType       type de biome/lune associé
+         */
+<span class="fc" id="L97">        public Planet(String name, int requiredLevel, int difficulty, MoonType moonType) {</span>
+<span class="fc" id="L98">            this.name = name;</span>
+<span class="fc" id="L99">            this.requiredLevel = requiredLevel;</span>
+<span class="fc" id="L100">            this.difficulty = difficulty;</span>
+<span class="fc" id="L101">            this.moonType = moonType;</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            if (this.difficulty == 1) {</span>
+<span class="fc" id="L103">                this.timeTravelling = 2;</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            } else if (this.difficulty == 2) {</span>
+<span class="fc" id="L105">                this.timeTravelling = 5;</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            } else if (this.difficulty == 3) {</span>
+<span class="fc" id="L107">                this.timeTravelling = 10;</span>
+            } else {
+<span class="fc" id="L109">                this.timeTravelling = 0;</span>
+            }
+
+<span class="fc" id="L112">            addPlanet(this);</span>
+<span class="fc" id="L113">        }</span>
+
+        /**
+         * Crée une planète contenant uniquement les données de gameplay.
+         *
+         * @param name           nom de la planète
+         * @param requiredLevel  niveau minimum requis pour y accéder
+         * @param difficulty     difficulté de la planète
+         * @param moonType       type de biome/lune associé
+         * @param ressource       ressource disponible sur la planète
+         */
+        public Planet(String name, int requiredLevel, int difficulty, MoonType moonType, Ressource ressource) {
+<span class="fc" id="L125">            this(name, requiredLevel, difficulty, moonType);</span>
+<span class="fc" id="L126">            this.planetResource = ressource;</span>
+<span class="fc" id="L127">        }</span>
+
+        /**
+         * Crée une planète en définissant les données de gameplay
+         * ainsi que les assets visuels et audio.
+         *
+         * @param name            nom de la planète
+         * @param requiredLevel   niveau requis du joueur
+         * @param difficulty      niveau de difficulté
+         * @param moonType        type de biome/lune
+         * @param ressource       ressource disponible sur la planète
+         * @param backgroundPath  chemin vers l’image d’arrière-plan
+         * @param decorList       liste des éléments de décor
+         * @param audioPath       chemin vers l’ambiance sonore
+         */
+        public Planet(String name, int requiredLevel, int difficulty, MoonType moonType, Ressource  ressource, String backgroundPath, List&lt;?&gt; decorList, String audioPath) {
+<span class="nc" id="L143">            this(name, requiredLevel, difficulty, moonType, ressource);</span>
+<span class="nc" id="L144">            this.backgroundPath = backgroundPath;</span>
+<span class="nc" id="L145">            this.decorList = decorList;</span>
+<span class="nc" id="L146">            this.audioPath = audioPath;</span>
+<span class="nc" id="L147">        }</span>
+
+        /**
+         * Crée une planète en définissant les données de gameplay
+         * ainsi que les assets visuels et audio.
+         *
+         * @param name            nom de la planète
+         * @param requiredLevel   niveau requis du joueur
+         * @param difficulty      niveau de difficulté
+         * @param moonType        type de biome/lune
+         * @param backgroundPath  chemin vers l’image d’arrière-plan
+         * @param decorList       liste des éléments de décor
+         * @param audioPath       chemin vers l’ambiance sonore
+         */
+        public Planet(String name, int requiredLevel, int difficulty, MoonType moonType, String backgroundPath, List&lt;?&gt; decorList, String audioPath) {
+<span class="nc" id="L162">            this(name, requiredLevel, difficulty, moonType);</span>
+<span class="nc" id="L163">            this.backgroundPath = backgroundPath;</span>
+<span class="nc" id="L164">            this.decorList = decorList;</span>
+<span class="nc" id="L165">            this.audioPath = audioPath;</span>
+<span class="nc" id="L166">        }</span>
+
+
+        /**
+         * Crée une planète avec assets visuels, audio et zones interactives.
+         *
+         * @param name            nom de la planète
+         * @param requiredLevel   niveau minimum requis
+         * @param difficulty      difficulté
+         * @param moonType        type de biome/lune
+         * @param ressource       ressource disponible sur la planète
+         * @param backgroundPath  chemin vers l’arrière-plan
+         * @param decorList       liste des éléments de décor
+         * @param audioPath       chemin vers l’audio
+         * @param zones           zones interactives présentes sur la planète
+         */
+        public Planet(String name, int requiredLevel, int difficulty, MoonType moonType, Ressource ressource, String backgroundPath, List&lt;?&gt; decorList, String audioPath, List&lt;InteractiveZone&gt; zones) {
+<span class="nc" id="L183">            this(name, requiredLevel, difficulty, moonType, ressource, backgroundPath, decorList, audioPath);</span>
+<span class="nc" id="L184">            this.zones = zones;</span>
+<span class="nc" id="L185">        }</span>
+
+        /**
+         * Charge l’ensemble des assets définis par les constructeurs :
+         * arrière-plan, décor, audio et zones interactives.
+         * &lt;p&gt;
+         * Construit également la scène JavaFX et initialise les contrôleurs.
+         */
+        public void loadAssets() {
+<span class="nc" id="L194">            this.loadAssets(this.backgroundPath, this.decorList, this.audioPath, this.zones);</span>
+<span class="nc" id="L195">        }</span>
+
+        /**
+         * Charge les assets sans zones interactives.
+         *
+         * @param backgroundPath chemin de l’arrière-plan
+         * @param decorList      liste des décors
+         * @param audioPath      chemin du fichier audio
+         */
+        public void loadAssets(String backgroundPath, List&lt;?&gt; decorList, String audioPath) {
+<span class="nc" id="L205">            this.loadAssets(backgroundPath, decorList, audioPath, null);</span>
+<span class="nc" id="L206">        }</span>
+
+        /**
+         * Charge tous les assets et construit la scène interne de la planète.
+         *
+         * @param backgroundPath chemin de l’arrière-plan
+         * @param decorList      liste des éléments de décor
+         * @param audioPath      chemin de l’ambiance sonore
+         * @param zones          zones interactives à intégrer à la scène
+         */
+        public void loadAssets(String backgroundPath, List&lt;?&gt; decorList, String audioPath, List&lt;InteractiveZone&gt; zones) {
+<span class="nc" id="L217">            loader = new PlanetAssetsLoader();</span>
+<span class="nc" id="L218">            audio  = new PlanetAudio();</span>
+<span class="nc" id="L219">            view   = new PlanetView();</span>
+<span class="nc" id="L220">            Pane rootPane = loader.load(backgroundPath, decorList, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);</span>
+
+<span class="nc" id="L222">            view.initialize(rootPane);</span>
+<span class="nc" id="L223">            this.planetScene = view.buildScene();</span>
+
+            // === HUD GESTION ===
+<span class="nc" id="L226">            System.out.println(&quot;Initializing HUD canvas...&quot;);</span>
+
+            // Initialisation du canvas HUD
+<span class="nc" id="L229">            hudCanvas = new Canvas(VIRTUAL_WIDTH, VIRTUAL_HEIGHT);</span>
+<span class="nc" id="L230">            gc = hudCanvas.getGraphicsContext2D();</span>
+
+            // Configuration du canvas
+<span class="nc" id="L233">            hudCanvas.setMouseTransparent(true);</span>
+<span class="nc" id="L234">            hudCanvas.setVisible(true);</span>
+<span class="nc" id="L235">            hudCanvas.setOpacity(1.0);</span>
+
+            // IMPORTANT : Ajouter le canvas à la scène
+<span class="nc" id="L238">            rootPane.getChildren().add(hudCanvas);</span>
+<span class="nc" id="L239">            hudCanvas.toFront();</span>
+
+<span class="nc" id="L241">            System.out.println(&quot;Canvas added to scene, children count: &quot; + rootPane.getChildren().size());</span>
+
+            // Le HUD sera initialisé dans enterPlanetView
+<span class="nc" id="L244">            hud = null;</span>
+
+            // Setup resizing
+<span class="nc" id="L247">            setupHUDCanvasResizing();</span>
+
+<span class="nc" id="L249">            audio.load(audioPath);</span>
+<span class="nc" id="L250">            interactions = new InteractiveController(rootPane, zones);</span>
+<span class="nc bnc" id="L251" title="All 2 branches missed.">            if (this.moonType == MoonType.FARM) rover = new RoverController(rootPane, interactions);</span>
+<span class="nc" id="L252">            new RoverPathEditor(rootPane, view);</span>
+<span class="nc" id="L253">            attachSceneEvents();</span>
+<span class="nc" id="L254">        }</span>
+
+        // === Scene events ===
+
+        /**
+         * Attache les différents listeners clavier/souris à la scène de la planète.
+         * &lt;ul&gt;
+         *     &lt;li&gt;ESCAPE → quitter la planète&lt;/li&gt;
+         *     &lt;li&gt;Routage des événements clavier vers le rover (si présent)&lt;/li&gt;
+         *     &lt;li&gt;Clic souris → gestion des zones interactives&lt;/li&gt;
+         *     &lt;li&gt;Changements de taille → mise à l’échelle dynamique&lt;/li&gt;
+         * &lt;/ul&gt;
+         */
+        private void attachSceneEvents() {
+<span class="nc" id="L268">            planetScene.setOnKeyPressed(e -&gt; {</span>
+<span class="nc bnc" id="L269" title="All 2 branches missed.">                if (e.getCode() == KeyCode.ESCAPE) exitPlanetView();</span>
+<span class="nc bnc" id="L270" title="All 2 branches missed.">                if (rover != null) rover.onKeyPressed(e.getCode());</span>
+<span class="nc" id="L271">            });</span>
+
+<span class="nc" id="L273">            planetScene.setOnKeyReleased(e -&gt; {</span>
+<span class="nc bnc" id="L274" title="All 2 branches missed.">                if (rover != null) rover.onKeyReleased(e.getCode());</span>
+<span class="nc" id="L275">            });</span>
+
+<span class="nc" id="L277">            planetScene.setOnMouseClicked(e -&gt; {</span>
+<span class="nc" id="L278">                Ressource rrr = currentState.currentPlanet.getResource();</span>
+<span class="nc" id="L279">                currentState.ship.addRessource(rrr, 1);</span>
+<span class="nc" id="L280">                interactions.handleClick(view.toVirtual(e.getSceneX(), e.getSceneY()));</span>
+<span class="nc" id="L281">            });</span>
+
+<span class="nc" id="L283">            planetScene.widthProperty().addListener((obs, o, n) -&gt; view.adjustScale());</span>
+<span class="nc" id="L284">            planetScene.heightProperty().addListener((obs, o, n) -&gt; view.adjustScale());</span>
+<span class="nc" id="L285">        }</span>
+
+        // === Entrée / sortie planète ===
+
+        /**
+         * Appelé lorsque le joueur entre dans la scène de la planète.
+         * &lt;p&gt;
+         * Démarre l’audio, le rover et déclenche le callback associé.
+         */
+        public void enterPlanetView() {
+<span class="nc bnc" id="L295" title="All 2 branches missed.">            if (audio != null) audio.play();</span>
+<span class="nc bnc" id="L296" title="All 2 branches missed.">            if (rover != null) rover.start();</span>
+<span class="nc bnc" id="L297" title="All 2 branches missed.">            if (onEnterPlanet != null) onEnterPlanet.run();</span>
+
+<span class="nc" id="L299">            this.enterPlanetView(GameState.getCurrentState());</span>
+<span class="nc" id="L300">        }</span>
+
+        public void enterPlanetView(GameState state) {
+<span class="nc" id="L303">            System.out.println(&quot;Entering planet view: &quot; + name);</span>
+
+<span class="nc bnc" id="L305" title="All 2 branches missed.">            if (audio != null) audio.play();</span>
+<span class="nc bnc" id="L306" title="All 2 branches missed.">            if (rover != null) rover.start();</span>
+<span class="nc bnc" id="L307" title="All 2 branches missed.">            if (onEnterPlanet != null) onEnterPlanet.run();</span>
+
+            // AJOUT : Initialiser le HUD avec le bon GameState
+<span class="nc bnc" id="L310" title="All 2 branches missed.">            if (hud == null) {</span>
+<span class="nc" id="L311">                hud = new HUD();</span>
+<span class="nc" id="L312">                System.out.println(&quot;HUD created with state - Credits: &quot; + GameState.getCurrentState().credits);</span>
+            } else {
+<span class="nc" id="L314">                System.out.println(&quot;HUD state updated - Credits: &quot; + GameState.getCurrentState().credits);</span>
+            }
+
+<span class="nc" id="L317">            HUD.setHud(hud);</span>
+
+            // IMPORTANT : S'assurer que le canvas HUD est au premier plan
+<span class="nc bnc" id="L320" title="All 4 branches missed.">            if (hudCanvas != null &amp;&amp; view.getRootPane().getChildren().contains(hudCanvas)) {</span>
+<span class="nc" id="L321">                hudCanvas.toFront();</span>
+<span class="nc" id="L322">                System.out.println(&quot;Canvas brought to front&quot;);</span>
+            }
+
+<span class="nc bnc" id="L325" title="All 2 branches missed.">            if (this.getMoonType() == MoonType.MARKET) {</span>
+<span class="nc" id="L326">                UpgradeMenu upgradeMenu = new UpgradeMenu(state);</span>
+<span class="nc" id="L327">                SellMenu sellMenu = new SellMenu(state.ship, state, upgradeMenu);</span>
+<span class="nc" id="L328">                view.getRootPane().getChildren().add(sellMenu);</span>
+<span class="nc" id="L329">                upgradeMenu.setTranslateX(960);</span>
+<span class="nc" id="L330">                view.getRootPane().getChildren().add(upgradeMenu);</span>
+            }
+
+<span class="nc" id="L333">            System.out.println(&quot;Starting animation loop...&quot;);</span>
+
+<span class="nc" id="L335">            loop = new AnimationTimer() {</span>
+<span class="nc" id="L336">                private long last = 0;</span>
+
+                @Override
+                public void handle(long now) {
+<span class="nc bnc" id="L340" title="All 2 branches missed.">                    if (last &gt; 0) {</span>
+<span class="nc" id="L341">                        double dt = (now - last) / 1e9;</span>
+<span class="nc" id="L342">                        update(dt);</span>
+                    }
+<span class="nc" id="L344">                    last = now;</span>
+<span class="nc" id="L345">                }</span>
+            };
+<span class="nc" id="L347">            loop.start();</span>
+
+<span class="nc" id="L349">            System.out.println(&quot;Animation loop started!&quot;);</span>
+<span class="nc" id="L350">        }</span>
+
+        /**
+         * Appelé lorsque le joueur quitte la planète.
+         * &lt;p&gt;
+         * Arrête l’audio, le rover, et exécute le callback de sortie.
+         */
+        public void exitPlanetView() {
+<span class="pc bpc" id="L358" title="1 of 2 branches missed.">            if (audio != null) audio.stop();</span>
+<span class="pc bpc" id="L359" title="1 of 2 branches missed.">            if (rover != null) rover.stop();</span>
+<span class="pc bpc" id="L360" title="1 of 2 branches missed.">            if (onExitPlanet != null) onExitPlanet.run();</span>
+<span class="pc bpc" id="L361" title="1 of 2 branches missed.">            if (loop != null) {</span>
+<span class="nc" id="L362">                loop.stop();</span>
+<span class="nc" id="L363">                loop = null;</span>
+            }
+<span class="fc" id="L365">        }</span>
+
+        // === Getters setters ===
+
+        /** Définit le callback exécuté lors de l’entrée dans la planète. */
+<span class="nc" id="L370">        public void setOnEnterPlanet(Runnable r) { this.onEnterPlanet = r; }</span>
+
+        /** Définit le callback exécuté lors de la sortie de la planète. */
+<span class="fc" id="L373">        public void setOnExitPlanet(Runnable r) { this.onExitPlanet = r; }</span>
+
+
+        /** @return la scène JavaFX construite pour cette planète */
+<span class="nc" id="L377">        public Scene getPlanetScene() { return planetScene; }</span>
+
+        /** @return le nom de la planète */
+<span class="fc" id="L380">        public String getName() { return name; }</span>
+
+        /** @return la ressource disponible sur la planète */
+<span class="fc" id="L383">        public Ressource getResource() { return this.planetResource; }</span>
+
+        /** @return le niveau requis pour accéder à cette planète */
+<span class="fc" id="L386">        public int getRequiredLevel() { return this.requiredLevel; }</span>
+
+        /** @return la difficulté de la planète */
+<span class="fc" id="L389">        public float getDifficulty() { return this.difficulty; }</span>
+
+        /** @return le type de biome/lune associé */
+<span class="fc" id="L392">        public MoonType getMoonType() { return this.moonType; }</span>
+
+<span class="fc" id="L394">        public int getTravelTime() { return this.timeTravelling; }</span>
+
+        // getter setter statics \\
+<span class="fc" id="L397">        public static List&lt;Planet&gt; getPlanets() { return planets; }</span>
+<span class="fc" id="L398">        public static void addPlanet(Planet planet) { planets.add(planet); }</span>
+
+        // fall Back
+<span class="fc" id="L401">        public int getResearchNeeded() { return this.getRequiredLevel(); }</span>
+<span class="fc" id="L402">        public Ressource getPrimary() { return this.getResource(); }</span>
+
+        private void update(double dt) {
+<span class="nc bnc" id="L405" title="All 4 branches missed.">            if (hud == null || gc == null) {</span>
+<span class="nc" id="L406">                System.out.println(&quot;HUD or GC is null!&quot;);</span>
+<span class="nc" id="L407">                return;</span>
+            }
+
+            // Mettre le canvas au premier plan à chaque frame
+<span class="nc" id="L411">            hudCanvas.toFront();</span>
+
+            // Mise à jour du HUD
+<span class="nc bnc" id="L414" title="All 4 branches missed.">            if (hud != null &amp;&amp; gc != null) hud.render(gc);</span>
+
+            // Nettoyage du canvas
+<span class="nc" id="L417">            gc.clearRect(0, 0, hudCanvas.getWidth(), hudCanvas.getHeight());</span>
+<span class="nc" id="L418">            gc.save();</span>
+
+<span class="nc bnc" id="L420" title="All 2 branches missed.">            if (view != null) {</span>
+<span class="nc" id="L421">                double scaleX = hudCanvas.getWidth() / VIRTUAL_WIDTH;</span>
+<span class="nc" id="L422">                double scaleY = hudCanvas.getHeight() / VIRTUAL_HEIGHT;</span>
+<span class="nc" id="L423">                double scale = Math.min(scaleX, scaleY);</span>
+<span class="nc" id="L424">                double offsetX = (hudCanvas.getWidth() - VIRTUAL_WIDTH * scale) / 2;</span>
+<span class="nc" id="L425">                double offsetY = (hudCanvas.getHeight() - VIRTUAL_HEIGHT * scale) / 2;</span>
+
+<span class="nc" id="L427">                gc.translate(offsetX, offsetY);</span>
+<span class="nc" id="L428">                gc.scale(scale, scale);</span>
+            }
+
+            // Rendu du HUD
+<span class="nc" id="L432">            hud.render(gc);</span>
+<span class="nc" id="L433">            currentState.currentPlanet.getResource().checkMining(dt, hud);</span>
+<span class="nc" id="L434">            gc.restore();</span>
+<span class="nc" id="L435">        }</span>
+
+        /**
+         * Configure le redimensionnement automatique du canvas HUD
+         */
+        private void setupHUDCanvasResizing() {
+<span class="nc bnc" id="L441" title="All 4 branches missed.">            if (hudCanvas != null &amp;&amp; planetScene != null) {</span>
+<span class="nc" id="L442">                planetScene.widthProperty().addListener((obs, oldVal, newVal) -&gt; {</span>
+<span class="nc" id="L443">                    hudCanvas.setWidth(newVal.doubleValue());</span>
+<span class="nc" id="L444">                });</span>
+
+<span class="nc" id="L446">                planetScene.heightProperty().addListener((obs, oldVal, newVal) -&gt; {</span>
+<span class="nc" id="L447">                    hudCanvas.setHeight(newVal.doubleValue());</span>
+<span class="nc" id="L448">                });</span>
+            }
+<span class="nc" id="L450">        }</span>
+
+    }
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

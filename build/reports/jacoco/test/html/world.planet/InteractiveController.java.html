@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InteractiveController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">world.planet</a> &gt; <span class="el_source">InteractiveController.java</span></div><h1>InteractiveController.java</h1><pre class="source lang-java linenums">package world.planet;
+
+import javafx.geometry.Point2D;
+import javafx.scene.paint.Color;
+import javafx.scene.layout.Pane;
+import utils.InteractiveZone;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Gère toutes les zones interactives présentes sur une planète.
+ *
+ * &lt;p&gt;
+ * Ce contrôleur :
+ * &lt;ul&gt;
+ *     &lt;li&gt;Enregistre et installe visuellement les zones interactives.&lt;/li&gt;
+ *     &lt;li&gt;Déclenche les actions associées lorsqu'un clic survient dans une zone.&lt;/li&gt;
+ *     &lt;li&gt;Permet à d'autres systèmes (comme le rover) d'accéder à la liste des zones.&lt;/li&gt;
+ * &lt;/ul&gt;
+ *
+ * &lt;p&gt;
+ * Chaque zone interactive est représentée par un objet {@link InteractiveZone}
+ * contenant :
+ * &lt;ul&gt;
+ *     &lt;li&gt;Une zone graphique (rectangle JavaFX).&lt;/li&gt;
+ *     &lt;li&gt;Une action exécutée lors de l'interaction.&lt;/li&gt;
+ * &lt;/ul&gt;
+ *
+ * &lt;p&gt;&lt;b&gt;Note :&lt;/b&gt; Ce contrôleur ne gère ni le survol, ni les animations, ni les effets visuels
+ * avancés. Seules la mise en place et la détection de clics sont prises en charge.&lt;/p&gt;
+ */
+public class InteractiveController {
+
+<span class="nc" id="L34">    private final List&lt;InteractiveZone&gt; zones = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * Crée un contrôleur d'interactions et ajoute toutes les zones fournies
+     * au panneau graphique.
+     *
+     * @param root  Le conteneur graphique dans lequel les zones doivent être affichées.
+     * @param input La liste des zones interactives à enregistrer. Peut être {@code null}.
+     *
+     * &lt;p&gt;
+     * Chaque zone est automatiquement colorée avec un jaune semi-transparent
+     * afin d'être visible visuellement (pour le débogage ou la mise au point).
+     * &lt;/p&gt;
+     */
+<span class="nc" id="L48">    public InteractiveController(Pane root, List&lt;InteractiveZone&gt; input) {</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        if (input != null) {</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">            for (InteractiveZone iz : input) {</span>
+<span class="nc" id="L51">                zones.add(iz);</span>
+<span class="nc" id="L52">                iz.rect.setFill(Color.color(1,1,0,0.25));</span>
+<span class="nc" id="L53">                root.getChildren().add(iz.rect);</span>
+<span class="nc" id="L54">            }</span>
+        }
+<span class="nc" id="L56">    }</span>
+
+    /**
+     * Traite un clic exprimé en coordonnées virtuelles.
+     * Si le point se trouve dans une zone interactive, l'action associée est exécutée.
+     *
+     * @param virtPoint Le point cliqué, dans le repère virtuel (non mis à l'échelle).
+     */
+    public void handleClick(Point2D virtPoint) {
+<span class="nc bnc" id="L65" title="All 2 branches missed.">        for (InteractiveZone iz : zones) {</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">            if (iz.rect.contains(virtPoint))</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">                if (iz.action != null) iz.action.run();</span>
+<span class="nc" id="L68">        }</span>
+<span class="nc" id="L69">    }</span>
+
+    /**
+     * Retourne la liste des zones interactives enregistrées.
+     *
+     * @return Une liste non modifiable de zones interactives.
+     */
+<span class="nc" id="L76">    public List&lt;InteractiveZone&gt; getZones() { return this.zones; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

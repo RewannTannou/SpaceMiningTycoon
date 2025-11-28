@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VideoFirstGround.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">VideoFirstGround.java</span></div><h1>VideoFirstGround.java</h1><pre class="source lang-java linenums">package ui;
+
+import java.io.File;
+import javafx.scene.layout.StackPane;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
+import javafx.scene.media.MediaView;
+import javafx.util.Duration;
+
+public class VideoFirstGround {
+    private MediaPlayer player;
+    private MediaView view;
+
+<span class="nc" id="L14">    public VideoFirstGround(StackPane root, String videoFileName, boolean loop) {</span>
+        try {
+<span class="nc" id="L16">            String path = (new File(&quot;src/assets/videos/&quot; + videoFileName)).toURI().toString();</span>
+<span class="nc" id="L17">            Media media = new Media(path);</span>
+<span class="nc" id="L18">            this.player = new MediaPlayer(media);</span>
+<span class="nc" id="L19">            this.player.setMute(false);</span>
+<span class="nc bnc" id="L20" title="All 2 branches missed.">            this.player.setCycleCount(loop ? -1 : 1);</span>
+<span class="nc" id="L21">            this.view = new MediaView(this.player);</span>
+<span class="nc" id="L22">            this.view.setPreserveRatio(true);</span>
+<span class="nc" id="L23">            this.view.setFitWidth(1920.0);</span>
+<span class="nc" id="L24">            this.view.setFitHeight(1080.0);</span>
+<span class="nc" id="L25">            this.view.fitWidthProperty().bind(root.widthProperty());</span>
+<span class="nc" id="L26">            this.view.fitHeightProperty().bind(root.heightProperty());</span>
+<span class="nc" id="L27">            root.getChildren().add(this.view);</span>
+<span class="nc" id="L28">            this.player.setOnReady(() -&gt; {</span>
+<span class="nc" id="L29">                this.player.play();</span>
+<span class="nc" id="L30">            });</span>
+<span class="nc" id="L31">        } catch (Exception var6) {</span>
+<span class="nc" id="L32">            throw new RuntimeException(&quot;Erreur lors du chargement de la vidéo : &quot; + videoFileName, var6);</span>
+<span class="nc" id="L33">        }</span>
+<span class="nc" id="L34">    }</span>
+
+    public void stop() {
+<span class="nc bnc" id="L37" title="All 2 branches missed.">        if (this.player != null) {</span>
+<span class="nc" id="L38">            this.player.stop();</span>
+        }
+
+<span class="nc" id="L41">    }</span>
+
+    public void removeFromParent(StackPane root) {
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        if (this.view != null) {</span>
+<span class="nc" id="L45">            root.getChildren().remove(this.view);</span>
+        }
+
+<span class="nc" id="L48">    }</span>
+
+    public void replay() {
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (this.player != null) {</span>
+<span class="nc" id="L52">            this.player.seek(Duration.ZERO);</span>
+<span class="nc" id="L53">            this.player.play();</span>
+        }
+
+<span class="nc" id="L56">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,521 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameScene.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">screens</a> &gt; <span class="el_source">GameScene.java</span></div><h1>GameScene.java</h1><pre class="source lang-java linenums">package screens;
+
+import entities.*;
+
+import game.GameState;
+import javafx.animation.AnimationTimer;
+import javafx.application.Platform;
+import javafx.geometry.Point2D;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.input.MouseButton;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
+import javafx.stage.Screen;
+import javafx.stage.Stage;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+
+import ships.Ship_Discount;
+import ships.Ship_Speed;
+import ships.Ship_Stock;
+
+import ui.*;
+import world.ZoneView;
+import world.planet.Planet;
+import world.Wall;
+import world.Zone;
+
+import java.util.*;
+import java.util.Random;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import utils.InteractiveZone;
+import world.asset.DecorData;
+import javafx.scene.shape.Rectangle;
+
+import static game.GameState.currentState;
+
+import utils.InteractiveZone;
+import world.asset.DecorData;
+import javafx.scene.shape.Rectangle;
+
+import static game.GameState.currentState;
+import ui.HUD;
+public class GameScene {
+    //region --- Champs ---
+<span class="nc" id="L61">    private String message = &quot;&quot;;</span>
+<span class="nc" id="L62">    private long messageStartTime = 0;</span>
+<span class="nc" id="L63">    private final long MESSAGE_DURATION = 2000; // durée en millisecondes (ici 2 secondes)</span>
+
+    // --- Constantes d’affichage ---
+    private static final double VIRTUAL_WIDTH = 1920;
+    private static final double VIRTUAL_HEIGHT = 1080;
+
+    // --- Composants principaux ---
+    private final Scene scene;
+    private final Canvas canvas;
+    private final GraphicsContext gc;
+
+<span class="nc" id="L74">    public final GameState state = currentState;</span>
+    private final Player player;
+    private final Stage primaryStage;
+
+    // --- Entrées et états ---
+<span class="nc" id="L79">    private final Set&lt;KeyCode&gt; keysPressed = new HashSet&lt;&gt;();</span>
+    private Pane uiLayer;
+    private SellMenu sellMenu;
+    private TravelMenu travelMenu;
+    private VideoFirstGround travelVideo;
+    private VideoBackground backgroundVideo;
+<span class="nc" id="L85">    private boolean traveling = false;</span>
+    private Planet targetPlanet;
+<span class="nc" id="L87">    private float travelProgress = 0.0F;</span>
+<span class="nc" id="L88">    private double travelDuration = 2.0;</span>
+
+    // Game states
+<span class="nc" id="L91">    private boolean mining = false;</span>
+<span class="nc" id="L92">    private float miningProgress = 0;</span>
+<span class="nc" id="L93">    private float miningDuration = 2f;</span>
+
+    // --- Ressources ---
+    private Image shipTexture;
+    private Image shipContourTexture;
+    private Image playerUp;
+    private Image playerDown;
+    private Image playerLeft;
+    private Image playerRight;
+
+    // Inputs
+<span class="nc" id="L104">    private boolean mouseLeftPressed = false;</span>
+<span class="nc" id="L105">    private boolean mouseRightPressed = false;</span>
+    private double mouseX, mouseY;
+<span class="nc" id="L107">    private enum Direction { UP, DOWN, LEFT, RIGHT }</span>
+<span class="nc" id="L108">    private Direction playerDirection = Direction.DOWN;</span>
+
+
+    private AnimationTimer loop;
+<span class="nc" id="L112">    private Point2D savedShipPosition = null;</span>
+    private AnimationTimer planetLoop;
+
+<span class="nc" id="L115">    private boolean escHandled = false;</span>
+<span class="nc" id="L116">    private boolean f2Handled = false;</span>
+<span class="nc" id="L117">    private HUD hud = new HUD();</span>
+    //endregion
+    //region --- Constructeur ---
+
+
+<span class="nc" id="L122">    public GameScene(Stage stage, String shipType) {</span>
+<span class="nc" id="L123">        this.primaryStage = stage;</span>
+
+<span class="nc" id="L125">        Rectangle2D screenBounds = Screen.getPrimary().getBounds();</span>
+<span class="nc" id="L126">        canvas = new Canvas(screenBounds.getWidth(), screenBounds.getHeight());</span>
+<span class="nc" id="L127">        gc = canvas.getGraphicsContext2D();</span>
+
+<span class="nc" id="L129">        StackPane root = new StackPane();</span>
+<span class="nc" id="L130">        this.backgroundVideo = new VideoBackground(root, &quot;Mercatora.mp4&quot;);</span>
+<span class="nc" id="L131">        this.backgroundVideo.play();</span>
+
+<span class="nc" id="L133">        root.getChildren().add(this.canvas);</span>
+
+<span class="nc" id="L135">        scene = new Scene(root, screenBounds.getWidth(), screenBounds.getHeight());</span>
+<span class="nc" id="L136">        stage.setScene(scene);</span>
+<span class="nc" id="L137">        stage.setFullScreen(true);</span>
+<span class="nc" id="L138">        stage.setFullScreenExitHint(&quot;&quot;);</span>
+<span class="nc" id="L139">        stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);</span>
+
+<span class="nc" id="L141">        player = new Player(960, 540);</span>
+<span class="nc" id="L142">        player.setInputs(keysPressed);</span>
+
+<span class="nc" id="L144">        loadShip(shipType);</span>
+<span class="nc" id="L145">        loadAssets();</span>
+<span class="nc" id="L146">        createZones();</span>
+<span class="nc" id="L147">        currentState.currentPlanet = this.targetPlanet;</span>
+<span class="nc" id="L148">        createPlanets();</span>
+<span class="nc" id="L149">        createTools();</span>
+<span class="nc" id="L150">        setupUI(root);</span>
+<span class="nc" id="L151">        setupInput();</span>
+<span class="nc" id="L152">        setupResizeListener();</span>
+<span class="nc" id="L153">        startGameLoop();</span>
+
+<span class="nc" id="L155">    }</span>
+
+    public GameScene(Stage stage, String shipType, Boolean Save) {
+<span class="nc" id="L158">        this(stage,shipType);</span>
+<span class="nc bnc" id="L159" title="All 2 branches missed.">        if (Save) {</span>
+<span class="nc" id="L160">            tools.SaveManager.loadGame();</span>
+        }
+<span class="nc" id="L162">    }</span>
+
+        private void loadShip(String type) {
+<span class="nc bnc" id="L165" title="All 3 branches missed.">        switch (type.toLowerCase()) {</span>
+<span class="nc" id="L166">            case &quot;stock&quot; -&gt; state.ship = new Ship_Stock();</span>
+<span class="nc" id="L167">            case &quot;discount&quot; -&gt; state.ship = new Ship_Discount();</span>
+<span class="nc" id="L168">            default -&gt; state.ship = new Ship_Speed();</span>
+        }
+<span class="nc" id="L170">    }</span>
+
+    private void loadAssets() {
+<span class="nc bnc" id="L173" title="All 4 branches missed.">        switch (state.interiorStyle) {</span>
+            case CLASSIC -&gt;
+<span class="nc" id="L175">                    shipTexture = new Image(&quot;assets/ship/spaceship.jpg&quot;);</span>
+            case INDUSTRIAL -&gt;
+<span class="nc" id="L177">                    shipTexture = new Image(&quot;assets/ship/spaceship1.jpg&quot;);</span>
+            case FUTURISTIC -&gt;
+<span class="nc" id="L179">                    shipTexture = new Image(&quot;assets/ship/spaceship2.jpg&quot;);</span>
+        }
+<span class="nc" id="L181">        shipContourTexture = new Image(&quot;assets/contourSpaceship.png&quot;);</span>
+<span class="nc" id="L182">        playerUp = new Image(&quot;assets/astronautTop.png&quot;);</span>
+<span class="nc" id="L183">        playerDown = new Image(&quot;assets/astronaut.png&quot;);</span>
+<span class="nc" id="L184">        playerLeft = new Image(&quot;assets/astronautLeft.png&quot;);</span>
+<span class="nc" id="L185">        playerRight = new Image(&quot;assets/astronautRight.png&quot;);</span>
+
+<span class="nc" id="L187">    }</span>
+
+    private void createZones() {
+<span class="nc" id="L190">        new Zone(&quot;Hublot&quot;, 870.0, 490.0, 180.0, 70.0, Zone.ZoneType.HUBLOT); // haut millieu</span>
+<span class="nc" id="L191">        new Zone(&quot;Terminal&quot;, 1279.0, 620.0, 70.0, 111.0, Zone.ZoneType.PILOT);//droite millieu</span>
+<span class="nc" id="L192">        new Zone(&quot;Door&quot;, 850.0, 808.0, 192.0, 70.0, Zone.ZoneType.DOOR); // bas millieu</span>
+<span class="nc" id="L193">    }</span>
+
+    private void createPlanets() {
+<span class="nc" id="L196">        List&lt;Object&gt; decor = List.of(</span>
+                new DecorData(&quot;/assets/space.png&quot;, 400.0, 185.0, 1100, 700, false),
+                new DecorData(&quot;/assets/images/planet/Solid/Arid/Arid_02-512x512.png&quot;, 425.0, 550.0, 1050, 800, false)
+        );
+
+<span class="nc" id="L201">        List&lt;InteractiveZone&gt; interactiveZones = List.of(</span>
+                new InteractiveZone(
+                        new Rectangle(1050, 520, 150, 150),
+<span class="nc" id="L204">                        () -&gt; currentState.currentPlanet.getResource().startMining(hud)</span>
+                )
+        );
+
+<span class="nc" id="L208">        currentState.currentPlanet = new Planet(&quot;Mercatora&quot;, 1, 0, Planet.MoonType.MARKET, Mineral.MARKET, &quot;/assets/hubloView.png&quot;, decor, &quot;/assets/music/GameOST.mp3&quot;, interactiveZones);</span>
+<span class="nc" id="L209">        new Planet(&quot;Aurea&quot;, 1, 3, Planet.MoonType.FARM, Mineral.GOLD, &quot;/assets/hubloView.png&quot;, decor, &quot;/assets/music/GameOST.mp3&quot;, interactiveZones);</span>
+<span class="nc" id="L210">        new Planet(&quot;Crysalon&quot;, 2, 2, Planet.MoonType.FARM, Mineral.DIAMOND, &quot;/assets/hubloView.png&quot;, decor, &quot;/assets/music/GameOST.mp3&quot;, interactiveZones);</span>
+<span class="nc" id="L211">        new Planet(&quot;Orichara&quot;, 3, 1, Planet.MoonType.FARM, Mineral.ORICHALCUM, &quot;/assets/hubloView.png&quot;, decor, &quot;/assets/music/GameOST.mp3&quot;, interactiveZones);</span>
+<span class="nc" id="L212">        System.out.println(currentState.currentPlanet.getName());</span>
+<span class="nc" id="L213">    }</span>
+
+
+    //endregion
+    //region --- Setup ---
+    private void createTools() {
+<span class="nc" id="L219">        currentState.ship.addTool(new Drill());</span>
+<span class="nc" id="L220">        new Laser();</span>
+<span class="nc" id="L221">        new Plasma();</span>
+
+<span class="nc" id="L223">        System.out.println(&quot;Liste totale des tools = &quot;);</span>
+<span class="nc bnc" id="L224" title="All 2 branches missed.">        for (Tool t : Tool.getTools()) {</span>
+<span class="nc" id="L225">            System.out.println(&quot; - &quot; + t.getName());</span>
+<span class="nc" id="L226">        }</span>
+<span class="nc" id="L227">    }</span>
+    //endregion
+    //region --- Setup ---
+    private void setupInput() {
+<span class="nc" id="L231">        scene.setOnKeyPressed(e -&gt; keysPressed.add(e.getCode()));</span>
+<span class="nc" id="L232">        scene.setOnKeyReleased(e -&gt; keysPressed.remove(e.getCode()));</span>
+
+<span class="nc" id="L234">        scene.setOnMouseMoved(e -&gt; {</span>
+<span class="nc" id="L235">            mouseX = e.getX();</span>
+<span class="nc" id="L236">            mouseY = e.getY();</span>
+<span class="nc" id="L237">        });</span>
+<span class="nc" id="L238">        scene.setOnMouseClicked(e -&gt; {</span>
+<span class="nc" id="L239">            double x = e.getX();</span>
+<span class="nc" id="L240">            double y = e.getY();</span>
+<span class="nc" id="L241">            System.out.println(&quot;Clic à : X = &quot; + x + &quot; | Y = &quot; + y);</span>
+<span class="nc" id="L242">        });</span>
+
+<span class="nc" id="L244">        scene.setOnMousePressed(e -&gt; {</span>
+<span class="nc bnc" id="L245" title="All 2 branches missed.">            if (e.getButton() == MouseButton.PRIMARY) mouseLeftPressed = true;</span>
+<span class="nc bnc" id="L246" title="All 2 branches missed.">            if (e.getButton() == MouseButton.SECONDARY) mouseRightPressed = true;</span>
+<span class="nc" id="L247">        });</span>
+
+<span class="nc" id="L249">        scene.setOnMouseReleased(e -&gt; {</span>
+<span class="nc bnc" id="L250" title="All 2 branches missed.">            if (e.getButton() == MouseButton.PRIMARY) mouseLeftPressed = false;</span>
+<span class="nc bnc" id="L251" title="All 2 branches missed.">            if (e.getButton() == MouseButton.SECONDARY) mouseRightPressed = false;</span>
+<span class="nc" id="L252">        });</span>
+<span class="nc" id="L253">    }</span>
+
+    private void setupResizeListener() {
+<span class="nc" id="L256">        scene.widthProperty().addListener((obs, oldW, newW) -&gt; canvas.setWidth(newW.doubleValue()));</span>
+<span class="nc" id="L257">        scene.heightProperty().addListener((obs, oldH, newH) -&gt; canvas.setHeight(newH.doubleValue()));</span>
+<span class="nc" id="L258">    }</span>
+
+    private void setupUI(StackPane root) {
+<span class="nc" id="L261">        this.uiLayer = new Pane();</span>
+<span class="nc" id="L262">        this.uiLayer.setPickOnBounds(false);</span>
+
+<span class="nc" id="L264">        this.sellMenu = new SellMenu(this.state.ship, state, new UpgradeMenu(state));</span>
+<span class="nc" id="L265">        this.sellMenu.setLayoutX(760);</span>
+<span class="nc" id="L266">        this.sellMenu.setLayoutY(300);</span>
+<span class="nc" id="L267">        this.sellMenu.setVisible(false);</span>
+<span class="nc" id="L268">        this.uiLayer.getChildren().add(this.sellMenu);</span>
+
+<span class="nc" id="L270">        this.travelMenu = new TravelMenu(this);</span>
+<span class="nc" id="L271">        this.travelMenu.setLayoutX(760);</span>
+<span class="nc" id="L272">        this.travelMenu.setLayoutY(200);</span>
+<span class="nc" id="L273">        this.travelMenu.setVisible(false);</span>
+<span class="nc" id="L274">        this.uiLayer.getChildren().add(this.travelMenu);</span>
+
+<span class="nc" id="L276">        root.getChildren().add(this.uiLayer);</span>
+<span class="nc" id="L277">    }</span>
+    private void updateBackgroundForPlanet(Planet planet) {
+
+<span class="nc" id="L280">        String bgVideo = planet.getName() + &quot;.mp4&quot;;</span>
+<span class="nc bnc" id="L281" title="All 2 branches missed.">        if (this.travelVideo != null) {</span>
+<span class="nc" id="L282">            this.travelVideo.stop();</span>
+<span class="nc" id="L283">            this.travelVideo = null;</span>
+        }
+<span class="nc" id="L285">        state.currentPlanet = planet;</span>
+
+<span class="nc" id="L287">        this.backgroundVideo.stop();</span>
+<span class="nc" id="L288">        this.backgroundVideo = new VideoBackground((StackPane) this.scene.getRoot(), bgVideo);</span>
+<span class="nc" id="L289">        this.backgroundVideo.play();</span>
+<span class="nc" id="L290">    }</span>
+    //endregion
+
+    //region --- Boucle Principale ---
+
+    private void update(double dt) {
+<span class="nc bnc" id="L296" title="All 4 branches missed.">        if (keysPressed.contains(KeyCode.F2) &amp;&amp; !f2Handled) {</span>
+<span class="nc" id="L297">            f2Handled = true;</span>
+<span class="nc" id="L298">            tools.SaveManager.saveGame();</span>
+<span class="nc" id="L299">            Platform.runLater(() -&gt; showMessage(&quot;Partie sauvegardée !&quot;));</span>
+<span class="nc bnc" id="L300" title="All 2 branches missed.">        } else if (!keysPressed.contains(KeyCode.F2)) {</span>
+<span class="nc" id="L301">            f2Handled = false;</span>
+        }
+
+<span class="nc bnc" id="L304" title="All 4 branches missed.">        if (keysPressed.contains(KeyCode.ESCAPE) &amp;&amp; !escHandled) {</span>
+<span class="nc" id="L305">            tools.SaveManager.saveGame();</span>
+<span class="nc" id="L306">            escHandled = true;</span>
+<span class="nc" id="L307">            goToMainMenu();</span>
+<span class="nc" id="L308">            return;</span>
+<span class="nc bnc" id="L309" title="All 2 branches missed.">        } else if (!keysPressed.contains(KeyCode.ESCAPE)) escHandled = false;</span>
+<span class="nc bnc" id="L310" title="All 2 branches missed.">        if (keysPressed.contains(KeyCode.Z)) {</span>
+<span class="nc" id="L311">            playerDirection = Direction.UP;</span>
+        }
+<span class="nc bnc" id="L313" title="All 2 branches missed.">        if (keysPressed.contains(KeyCode.S)) {</span>
+<span class="nc" id="L314">            playerDirection = Direction.DOWN;</span>
+        }
+<span class="nc bnc" id="L316" title="All 2 branches missed.">        if (keysPressed.contains(KeyCode.Q)) {</span>
+<span class="nc" id="L317">            playerDirection = Direction.LEFT;</span>
+        }
+<span class="nc bnc" id="L319" title="All 2 branches missed.">        if (keysPressed.contains(KeyCode.D)) {</span>
+<span class="nc" id="L320">            playerDirection = Direction.RIGHT;</span>
+        }
+<span class="nc" id="L322">        player.move(dt);</span>
+
+<span class="nc" id="L324">        Zone.checkPlayerHoverZone(player.getPosition().getX(), player.getPosition().getY()); // Verif hover zone \\</span>
+
+<span class="nc bnc" id="L326" title="All 4 branches missed.">        if (keysPressed.contains(KeyCode.E) &amp;&amp; ZoneView.getHoveredZone() != null) {</span>
+<span class="nc bnc" id="L327" title="All 4 branches missed.">            switch (ZoneView.getHoveredZone().getType()) {</span>
+<span class="nc" id="L328">                case PILOT -&gt; MenuTravel();</span>
+                case HUBLOT -&gt; {
+<span class="nc bnc" id="L330" title="All 2 branches missed.">                    if (currentState.currentPlanet == null) {</span>
+<span class="nc" id="L331">                        System.out.println(&quot;Aucune planète actuelle définie. [LOG DEBUG HUBLOT OPEN]&quot;);</span>
+<span class="nc" id="L332">                        showMessage(&quot;Aucune planète actuelle définie.&quot;);</span>
+<span class="nc" id="L333">                        break;</span>
+                    }
+<span class="nc bnc" id="L335" title="All 2 branches missed.">                    if (currentState.currentPlanet.getMoonType() != Planet.MoonType.FARM) {</span>
+<span class="nc" id="L336">                        System.out.println(&quot;La planet doit etre de type FARM pour pouvoir accedé au hublo valeur actuel (&quot; + currentState.currentPlanet.getMoonType() + &quot;). [LOG DEBUG HUBLOT OPEN]&quot;);</span>
+<span class="nc" id="L337">                        showMessage(&quot;La planet doit etre de type FARM pour pouvoir accedé au hublo valeur actuel (&quot; + currentState.currentPlanet.getMoonType() + &quot;).&quot;);</span>
+<span class="nc" id="L338">                        break;</span>
+                    }
+
+<span class="nc" id="L341">                    currentState.currentPlanet.loadAssets();</span>
+<span class="nc" id="L342">                    currentState.currentPlanet.setOnEnterPlanet(() -&gt; {</span>
+<span class="nc" id="L343">                        primaryStage.setScene(currentState.currentPlanet.getPlanetScene());</span>
+<span class="nc" id="L344">                        primaryStage.setFullScreen(true);</span>
+<span class="nc" id="L345">                        primaryStage.setFullScreenExitHint(&quot;&quot;);</span>
+<span class="nc" id="L346">                        primaryStage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);</span>
+<span class="nc" id="L347">                    });</span>
+
+<span class="nc" id="L349">                    currentState.currentPlanet.setOnExitPlanet(() -&gt; {</span>
+<span class="nc" id="L350">                        primaryStage.setScene(GameScene.this.getScene());</span>
+<span class="nc" id="L351">                        primaryStage.setFullScreen(true);</span>
+<span class="nc" id="L352">                        primaryStage.setFullScreenExitHint(&quot;&quot;);</span>
+<span class="nc" id="L353">                        primaryStage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);</span>
+<span class="nc bnc" id="L354" title="All 2 branches missed.">                        if (savedShipPosition != null)</span>
+<span class="nc" id="L355">                            player.setPosition(savedShipPosition.getX(), savedShipPosition.getY());</span>
+<span class="nc bnc" id="L356" title="All 2 branches missed.">                        if (loop != null) loop.start();</span>
+<span class="nc" id="L357">                    });</span>
+
+<span class="nc bnc" id="L359" title="All 2 branches missed.">                    if (loop != null) loop.stop();</span>
+<span class="nc" id="L360">                    currentState.currentPlanet.enterPlanetView();</span>
+<span class="nc" id="L361">                }</span>
+                case DOOR -&gt; {
+<span class="nc bnc" id="L363" title="All 2 branches missed.">                    if (currentState.currentPlanet == null) {</span>
+<span class="nc" id="L364">                        System.out.println(&quot;Aucune planète actuelle définie. [LOG DEBUG HUBLOT OPEN]&quot;);</span>
+<span class="nc" id="L365">                        showMessage(&quot;Aucune planète actuelle définie.&quot;);</span>
+<span class="nc" id="L366">                        break;</span>
+                    }
+<span class="nc bnc" id="L368" title="All 2 branches missed.">                    if (currentState.currentPlanet.getMoonType() != Planet.MoonType.MARKET) {</span>
+<span class="nc" id="L369">                        System.out.println(&quot;La planet doit etre de type MARKET pour pouvoir accedé au hublo valeur actuel (&quot; + currentState.currentPlanet.getMoonType() + &quot;). [LOG DEBUG MARKET OPEN]&quot;);</span>
+<span class="nc" id="L370">                        showMessage(&quot;La planet doit etre de type MARKET pour pouvoir accedé au hublo valeur actuel (&quot; + currentState.currentPlanet.getMoonType() + &quot;).&quot;);</span>
+<span class="nc" id="L371">                        break;</span>
+                    }
+<span class="nc" id="L373">                    visitPlanet(currentState.currentPlanet);</span>
+
+                }
+            }
+<span class="nc" id="L377">            keysPressed.remove(KeyCode.E);</span>
+        }
+
+<span class="nc bnc" id="L380" title="All 2 branches missed.">        if (this.traveling) {</span>
+
+<span class="nc" id="L382">            this.travelDuration = (double) this.targetPlanet.getTravelTime()*(1.0 + (1.0 - currentState.ship.getSpeed())); // Ajuste la durée en fonction de la vitesse du vaisseau</span>
+<span class="nc" id="L383">            this.travelProgress += (float) (dt / this.travelDuration);</span>
+<span class="nc bnc" id="L384" title="All 2 branches missed.">            if (this.travelProgress &gt;= 1.0F) {</span>
+<span class="nc" id="L385">                this.traveling = false;</span>
+<span class="nc" id="L386">                this.travelProgress = 1.0F;</span>
+<span class="nc bnc" id="L387" title="All 2 branches missed.">                if (this.travelVideo != null) {</span>
+<span class="nc" id="L388">                    this.travelVideo.stop();</span>
+<span class="nc" id="L389">                    this.travelVideo.removeFromParent((StackPane) this.scene.getRoot());</span>
+<span class="nc" id="L390">                    this.travelVideo = null;</span>
+                }
+
+<span class="nc" id="L393">                this.updateBackgroundForPlanet(state.currentPlanet);</span>
+            }
+        }
+
+        // on peut faire un rapelle du minage ici au besoin
+<span class="nc" id="L398">    }</span>
+
+    private void startGameLoop() {
+<span class="nc" id="L401">        loop = new AnimationTimer() {</span>
+<span class="nc" id="L402">            private long last = 0;</span>
+
+            @Override
+            public void handle(long now) {
+<span class="nc bnc" id="L406" title="All 2 branches missed.">                if (last &gt; 0) {</span>
+<span class="nc" id="L407">                    double dt = (now - last) / 1e9;</span>
+<span class="nc" id="L408">                    update(dt);</span>
+<span class="nc" id="L409">                    render();</span>
+                }
+<span class="nc" id="L411">                last = now;</span>
+<span class="nc" id="L412">            }</span>
+        };
+<span class="nc" id="L414">        loop.start();</span>
+<span class="nc" id="L415">    }</span>
+//endregion
+
+
+    //endregion
+    //region --- Travel ---
+    private void MenuTravel() {
+<span class="nc" id="L422">        this.travelMenu.refresh(this);</span>
+<span class="nc" id="L423">        this.travelMenu.show();</span>
+<span class="nc" id="L424">    }</span>
+
+    public void startTravelTo(Planet planet) {
+<span class="nc" id="L427">        state.currentPlanet = planet;</span>
+<span class="nc" id="L428">        this.traveling = true;</span>
+<span class="nc" id="L429">        this.targetPlanet = planet;</span>
+<span class="nc" id="L430">        this.travelProgress = 0.0F;</span>
+<span class="nc" id="L431">        this.travelDuration = (double) planet.getTravelTime();</span>
+<span class="nc" id="L432">        this.travelVideo = new VideoFirstGround((StackPane) this.scene.getRoot(), &quot;travel.mp4&quot;, false);</span>
+<span class="nc" id="L433">    }</span>
+    private void visitPlanet(Planet planet) {
+        // Sauvegarde la position du vaisseau avant de quitter
+<span class="nc" id="L436">        savedShipPosition = player.getPosition();</span>
+
+        // Stop la boucle du vaisseau
+<span class="nc bnc" id="L439" title="All 2 branches missed.">        if (loop != null) loop.stop();</span>
+
+        // Charge les assets de la planète si pas déjà fait
+<span class="nc bnc" id="L442" title="All 2 branches missed.">        if (planet.getPlanetScene() == null) {</span>
+<span class="nc" id="L443">            List&lt;Object&gt; decor = List.of(</span>
+                    new DecorData(&quot;/assets/Planet1.png&quot;, 400, 250, 280, 280),
+                    new DecorData(&quot;/assets/Planet2.png&quot;, 950, 500, 250, 250)
+            );
+<span class="nc" id="L447">            planet.loadAssets(&quot;/assets/spaceMarcket.jpg&quot;, decor, &quot;/assets/music/GameOST.mp3&quot;);</span>
+
+        }
+
+        // Def les actions d entre et de sortie
+<span class="nc" id="L452">        planet.setOnEnterPlanet(() -&gt; {</span>
+<span class="nc" id="L453">            primaryStage.setScene(planet.getPlanetScene());</span>
+<span class="nc" id="L454">            primaryStage.setFullScreen(true);</span>
+<span class="nc" id="L455">            primaryStage.setFullScreenExitHint(&quot;&quot;);</span>
+<span class="nc" id="L456">            primaryStage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);</span>
+<span class="nc" id="L457">        });</span>
+
+<span class="nc" id="L459">        planet.setOnExitPlanet(() -&gt; {</span>
+<span class="nc" id="L460">            primaryStage.setScene(GameScene.this.scene);</span>
+<span class="nc" id="L461">            primaryStage.setFullScreen(true);</span>
+<span class="nc" id="L462">            primaryStage.setFullScreenExitHint(&quot;&quot;);</span>
+<span class="nc" id="L463">            primaryStage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);</span>
+<span class="nc bnc" id="L464" title="All 2 branches missed.">            if (savedShipPosition != null) player.setPosition(savedShipPosition.getX(), savedShipPosition.getY());</span>
+<span class="nc bnc" id="L465" title="All 2 branches missed.">            if (loop != null) loop.start();</span>
+<span class="nc" id="L466">        });</span>
+
+<span class="nc" id="L468">        planet.enterPlanetView(state);</span>
+<span class="nc" id="L469">    }</span>
+//endregion
+
+    //region --- Graphique ---
+    private void showMessage(String text) {
+        //message = text;
+        //messageStartTime = System.currentTimeMillis();
+<span class="nc" id="L476">        hud.addNotification(text);</span>
+<span class="nc" id="L477">    }</span>
+    private void render() {
+<span class="nc" id="L479">        double scaleX = canvas.getWidth() / VIRTUAL_WIDTH;</span>
+<span class="nc" id="L480">        double scaleY = canvas.getHeight() / VIRTUAL_HEIGHT;</span>
+<span class="nc" id="L481">        double scale = Math.min(scaleX, scaleY);</span>
+<span class="nc" id="L482">        double offsetX = (canvas.getWidth() - VIRTUAL_WIDTH * scale) / 2;</span>
+<span class="nc" id="L483">        double offsetY = (canvas.getHeight() - VIRTUAL_HEIGHT * scale) / 2;</span>
+
+<span class="nc" id="L485">        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());</span>
+<span class="nc" id="L486">        gc.save();</span>
+<span class="nc" id="L487">        gc.translate(offsetX, offsetY);</span>
+<span class="nc" id="L488">        gc.scale(scale, scale);</span>
+<span class="nc" id="L489">        gc.setFont(Font.font(&quot;Verdana&quot;, FontWeight.BOLD, 14));</span>
+<span class="nc" id="L490">        gc.drawImage(shipTexture, 300, 400, 1300, 500);</span>
+<span class="nc bnc" id="L491" title="All 4 branches missed.">        Image texture = switch (playerDirection) {</span>
+<span class="nc" id="L492">            case UP -&gt; playerUp;</span>
+<span class="nc" id="L493">            case DOWN -&gt; playerDown;</span>
+<span class="nc" id="L494">            case LEFT -&gt; playerLeft;</span>
+<span class="nc" id="L495">            case RIGHT -&gt; playerRight;</span>
+        };
+
+<span class="nc" id="L498">        gc.drawImage(texture,</span>
+<span class="nc" id="L499">                player.getPosition().getX() - 32,</span>
+<span class="nc" id="L500">                player.getPosition().getY() - 32,</span>
+                90, 90);
+<span class="nc" id="L502">        gc.drawImage(shipContourTexture, -145, -50, 2150, 1400);</span>
+<span class="nc" id="L503">        hud.render(gc); // render HUD \\</span>
+<span class="nc" id="L504">        Wall.displayWall(gc);</span>
+<span class="nc" id="L505">        ZoneView.render(gc, player); // Rendu visuel des zones interactives \\</span>
+<span class="nc" id="L506">        gc.restore();</span>
+<span class="nc" id="L507">    }</span>
+
+    private void goToMainMenu() {
+<span class="nc" id="L510">        MainMenuScene menu = new MainMenuScene(primaryStage);</span>
+<span class="nc" id="L511">        primaryStage.setScene(menu.getScene());</span>
+<span class="nc" id="L512">    }</span>
+
+    public Scene getScene() {
+<span class="nc" id="L515">        return scene;</span>
+    }
+    //endregion
+
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

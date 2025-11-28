@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SaveManager.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">tools</a> &gt; <span class="el_source">SaveManager.java</span></div><h1>SaveManager.java</h1><pre class="source lang-java linenums">package tools;
+
+import entities.Ressource;
+import entities.Tool;
+import game.GameState;
+
+import java.io.*;
+import java.util.List;
+import java.util.Map;
+
+<span class="nc" id="L11">public class SaveManager {</span>
+
+    private static final String SAVE_FILE = &quot;savegame.json&quot;;
+
+    public static void saveGame() {
+<span class="nc" id="L16">        GameState state = GameState.getCurrentState();</span>
+
+<span class="nc" id="L18">        try (BufferedWriter writer = new BufferedWriter(new FileWriter(SAVE_FILE))) {</span>
+<span class="nc" id="L19">            StringBuilder json = new StringBuilder();</span>
+<span class="nc" id="L20">            json.append(&quot;{\n&quot;);</span>
+
+            // Credits
+<span class="nc" id="L23">            json.append(&quot;\&quot;credits\&quot;:&quot;).append(state.credits).append(&quot;,\n&quot;);</span>
+
+            // Interior style
+<span class="nc" id="L26">            json.append(&quot;\&quot;interiorStyle\&quot;:\&quot;&quot;).append(state.interiorStyle.name()).append(&quot;\&quot;,\n&quot;);</span>
+
+            // Ship type
+<span class="nc" id="L29">            json.append(&quot;\&quot;shipType\&quot;:\&quot;&quot;).append(state.ship.getClass().getSimpleName()).append(&quot;\&quot;,\n&quot;);</span>
+
+            // Ship upgrade level
+<span class="nc" id="L32">            json.append(&quot;\&quot;shipUpgradeLevel\&quot;:&quot;).append(state.ship.getUpgradeLevel()).append(&quot;,\n&quot;);</span>
+
+            // --- Save inventory ---
+<span class="nc" id="L35">            Map&lt;Ressource, Integer&gt; inventory = state.ship.getInventory();</span>
+<span class="nc" id="L36">            json.append(&quot;\&quot;shipInventory\&quot;:{\n&quot;);</span>
+<span class="nc" id="L37">            int invCount = 0;</span>
+<span class="nc bnc" id="L38" title="All 2 branches missed.">            for (Map.Entry&lt;Ressource, Integer&gt; entry : inventory.entrySet()) {</span>
+<span class="nc" id="L39">                json.append(&quot;\&quot;&quot;).append(entry.getKey().getName()).append(&quot;\&quot;:&quot;).append(entry.getValue());</span>
+<span class="nc" id="L40">                invCount++;</span>
+<span class="nc bnc" id="L41" title="All 2 branches missed.">                if (invCount &lt; inventory.size()) json.append(&quot;,&quot;);</span>
+<span class="nc" id="L42">                json.append(&quot;\n&quot;);</span>
+<span class="nc" id="L43">            }</span>
+<span class="nc" id="L44">            json.append(&quot;},\n&quot;);</span>
+
+            // --- Save tools ---
+<span class="nc" id="L47">            List&lt;Tool&gt; tools = state.ship.getTools();</span>
+<span class="nc" id="L48">            json.append(&quot;\&quot;shipTools\&quot;:{\n&quot;);</span>
+<span class="nc" id="L49">            int toolCount = 0;</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">            for (Tool tool : tools) {</span>
+<span class="nc" id="L51">                json.append(&quot;\&quot;&quot;).append(tool.getName()).append(&quot;\&quot;:&quot;).append(tool.getLevel());</span>
+<span class="nc" id="L52">                toolCount++;</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">                if (toolCount &lt; tools.size()) json.append(&quot;,&quot;);</span>
+<span class="nc" id="L54">                json.append(&quot;\n&quot;);</span>
+<span class="nc" id="L55">            }</span>
+<span class="nc" id="L56">            json.append(&quot;},\n&quot;);</span>
+
+            // Key bindings
+<span class="nc" id="L59">            json.append(&quot;\&quot;keyBindings\&quot;:{\n&quot;);</span>
+<span class="nc" id="L60">            int count = 0;</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">            for (Map.Entry&lt;String, javafx.scene.input.KeyCode&gt; entry : state.keyBindings.entrySet()) {</span>
+<span class="nc" id="L62">                json.append(&quot;\&quot;&quot;).append(entry.getKey()).append(&quot;\&quot;:\&quot;&quot;).append(entry.getValue().getName()).append(&quot;\&quot;&quot;);</span>
+<span class="nc" id="L63">                count++;</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">                if (count &lt; state.keyBindings.size()) json.append(&quot;,&quot;);</span>
+<span class="nc" id="L65">                json.append(&quot;\n&quot;);</span>
+<span class="nc" id="L66">            }</span>
+<span class="nc" id="L67">            json.append(&quot;}\n&quot;);</span>
+
+
+<span class="nc" id="L70">            json.append(&quot;}&quot;);</span>
+<span class="nc" id="L71">            writer.write(json.toString());</span>
+
+<span class="nc" id="L73">            System.out.println(&quot;Game saved successfully!&quot;);</span>
+
+<span class="nc" id="L75">        } catch (IOException e) {</span>
+<span class="nc" id="L76">            e.printStackTrace();</span>
+<span class="nc" id="L77">        }</span>
+<span class="nc" id="L78">    }</span>
+
+    public static void loadGame() {
+<span class="nc" id="L81">        File file = new File(SAVE_FILE);</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">        if (!file.exists()) {</span>
+<span class="nc" id="L83">            System.out.println(&quot;Aucune sauvegarde trouvée.&quot;);</span>
+<span class="nc" id="L84">            return;</span>
+        }
+
+<span class="nc" id="L87">        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {</span>
+<span class="nc" id="L88">            StringBuilder json = new StringBuilder();</span>
+            String line;
+<span class="nc bnc" id="L90" title="All 2 branches missed.">            while ((line = reader.readLine()) != null) {</span>
+<span class="nc" id="L91">                json.append(line);</span>
+            }
+<span class="nc" id="L93">            String data = json.toString();</span>
+
+<span class="nc" id="L95">            GameState current = GameState.getCurrentState();</span>
+
+            // Credits
+<span class="nc" id="L98">            String creditsStr = data.replaceAll(&quot;.*\&quot;credits\&quot;:([0-9\\.]+).*&quot;, &quot;$1&quot;);</span>
+<span class="nc" id="L99">            current.credits = Double.parseDouble(creditsStr);</span>
+
+            // Interior style
+<span class="nc" id="L102">            String styleStr = data.replaceAll(&quot;.*\&quot;interiorStyle\&quot;:\&quot;([A-Z]+)\&quot;.*&quot;, &quot;$1&quot;);</span>
+<span class="nc" id="L103">            current.interiorStyle = GameState.ShipInteriorStyle.valueOf(styleStr);</span>
+
+            // Ship type
+<span class="nc" id="L106">            String shipStr = data.replaceAll(&quot;.*\&quot;shipType\&quot;:\&quot;([A-Za-z_]+)\&quot;.*&quot;, &quot;$1&quot;);</span>
+<span class="nc" id="L107">            current.loadShip(shipStr.replace(&quot;Ship_&quot;, &quot;&quot;).toLowerCase());</span>
+
+            // Ship upgrade level
+<span class="nc" id="L110">            String upgradeStr = data.replaceAll(&quot;.*\&quot;shipUpgradeLevel\&quot;:([0-9]+).*&quot;, &quot;$1&quot;);</span>
+<span class="nc" id="L111">            current.ship.setUpgradeLevel(Integer.parseInt(upgradeStr));</span>
+
+            // --- Load inventory ---
+<span class="nc" id="L114">            String invStr = data.replaceAll(&quot;.*\&quot;shipInventory\&quot;:\\{(.*?)\\}.*&quot;, &quot;$1&quot;);</span>
+<span class="nc" id="L115">            current.ship.getInventory().clear();</span>
+<span class="nc bnc" id="L116" title="All 2 branches missed.">            if (!invStr.isEmpty()) {</span>
+<span class="nc" id="L117">                String[] entries = invStr.split(&quot;,&quot;);</span>
+<span class="nc bnc" id="L118" title="All 2 branches missed.">                for (String e : entries) {</span>
+<span class="nc" id="L119">                    String[] pair = e.split(&quot;:&quot;);</span>
+<span class="nc bnc" id="L120" title="All 2 branches missed.">                    if (pair.length == 2) {</span>
+<span class="nc" id="L121">                        String name = pair[0].replaceAll(&quot;\&quot;&quot;, &quot;&quot;).trim();</span>
+<span class="nc" id="L122">                        int value = Integer.parseInt(pair[1].trim());</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">                        for (Ressource r : current.mineralList) {</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">                            if (r.getName().equals(name)) {</span>
+<span class="nc" id="L125">                                System.out.println(r + &quot; x&quot; + value);</span>
+<span class="nc" id="L126">                                current.ship.addRessource(r, value);</span>
+<span class="nc" id="L127">                                break;</span>
+                            }
+<span class="nc" id="L129">                        }</span>
+                    }
+                }
+            }
+
+            // --- Load tools ---
+<span class="nc" id="L135">            String toolsStr = data.replaceAll(&quot;(?s).*?\&quot;shipTools\&quot;:\\{(.*?)\\}.*&quot;, &quot;$1&quot;).trim();</span>
+
+<span class="nc bnc" id="L137" title="All 2 branches missed.">            if (!toolsStr.isEmpty()) {</span>
+<span class="nc" id="L138">                String[] entries = toolsStr.split(&quot;,&quot;);</span>
+
+<span class="nc bnc" id="L140" title="All 2 branches missed.">                for (String e : entries) {</span>
+<span class="nc" id="L141">                    String[] pair = e.split(&quot;:&quot;);</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">                    if (pair.length == 2) {</span>
+<span class="nc" id="L143">                        String name = pair[0].replaceAll(&quot;\&quot;&quot;, &quot;&quot;).trim();</span>
+<span class="nc" id="L144">                        int level = Integer.parseInt(pair[1].trim());</span>
+<span class="nc" id="L145">                        System.out.println(name+ &quot; x &quot; + level);</span>
+<span class="nc bnc" id="L146" title="All 2 branches missed.">                        for (Tool t : Tool.getTools()) {</span>
+<span class="nc" id="L147">                            System.out.println(name+ &quot; x &quot; + t.getName());</span>
+<span class="nc bnc" id="L148" title="All 2 branches missed.">                            if (t.getName().equals(name)) {</span>
+<span class="nc" id="L149">                                t.setLevel(level);</span>
+<span class="nc" id="L150">                                current.ship.addTool(t);</span>
+<span class="nc" id="L151">                                break;</span>
+                            }
+<span class="nc" id="L153">                        }</span>
+                    }
+                }
+            }
+
+
+
+            // Key bindings
+<span class="nc bnc" id="L161" title="All 2 branches missed.">            for (Map.Entry&lt;String, javafx.scene.input.KeyCode&gt; entry : current.keyBindings.entrySet()) {</span>
+<span class="nc" id="L162">                String regex = &quot;\&quot;&quot; + entry.getKey() + &quot;\&quot;:\&quot;([A-Z]+)\&quot;&quot;;</span>
+<span class="nc" id="L163">                String keyStr = data.replaceAll(&quot;.*&quot; + regex + &quot;.*&quot;, &quot;$1&quot;);</span>
+                try {
+<span class="nc" id="L165">                    entry.setValue(javafx.scene.input.KeyCode.getKeyCode(keyStr));</span>
+<span class="nc" id="L166">                } catch (IllegalArgumentException ignored) {}</span>
+<span class="nc" id="L167">            }</span>
+
+<span class="nc" id="L169">            System.out.println(&quot;Game loaded successfully!&quot;);</span>
+
+<span class="nc" id="L171">        } catch (IOException e) {</span>
+<span class="nc" id="L172">            e.printStackTrace();</span>
+<span class="nc" id="L173">        }</span>
+<span class="nc" id="L174">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

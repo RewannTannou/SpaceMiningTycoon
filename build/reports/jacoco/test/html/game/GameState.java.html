@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameState.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">game</a> &gt; <span class="el_source">GameState.java</span></div><h1>GameState.java</h1><pre class="source lang-java linenums">package game;
+
+import entities.*;
+import javafx.scene.input.KeyCode;
+import ships.Ship_Speed;
+import ships.Ship_Stock;
+import ships.Ship_Discount;
+import world.planet.Planet;
+
+import javax.swing.text.JTextComponent;
+import java.util.*;
+
+public class GameState {
+
+    public static final boolean DEBUG = false;
+<span class="fc" id="L16">    public static GameState currentState = new GameState();</span>
+
+<span class="fc" id="L18">    public Map&lt;String, KeyCode&gt; keyBindings = new HashMap&lt;&gt;();</span>
+
+    // Ressources disponibles
+<span class="fc" id="L21">    public List&lt;Ressource&gt; mineralList = new ArrayList&lt;&gt;(Arrays.asList(</span>
+            Mineral.GOLD,
+            Mineral.DIAMOND,
+            Mineral.ORICHALCUM
+    ));
+
+<span class="fc" id="L27">    public double credits = 100;</span>
+<span class="fc" id="L28">    public Ship ship = new Ship_Speed();</span>
+<span class="fc" id="L29">    public int researchLevel = 1;</span>
+    public Planet currentPlanet;
+
+    // Gestion des vaisseaux disponibles
+    public void loadShip(String type) {
+<span class="fc bfc" id="L34" title="All 3 branches covered.">        switch (type.toLowerCase()) {</span>
+<span class="fc" id="L35">            case &quot;stock&quot;: ship = new Ship_Stock(); break;</span>
+<span class="fc" id="L36">            case &quot;discount&quot;: ship = new Ship_Discount(); break;</span>
+<span class="fc" id="L37">            default: ship = new Ship_Speed();</span>
+        }
+<span class="fc" id="L39">    }</span>
+
+    // Style d'intérieur du vaisseau sélectionné
+<span class="fc" id="L42">    public enum ShipInteriorStyle { CLASSIC, INDUSTRIAL, FUTURISTIC }</span>
+<span class="fc" id="L43">    public ShipInteriorStyle interiorStyle = ShipInteriorStyle.CLASSIC;</span>
+
+<span class="fc" id="L45">    public GameState() {</span>
+        // Key bindings par défaut (modifiables en jeu + sauvegardables)
+<span class="fc" id="L47">        keyBindings.put(&quot;UP&quot;, KeyCode.Z);</span>
+<span class="fc" id="L48">        keyBindings.put(&quot;DOWN&quot;, KeyCode.S);</span>
+<span class="fc" id="L49">        keyBindings.put(&quot;LEFT&quot;, KeyCode.Q);</span>
+<span class="fc" id="L50">        keyBindings.put(&quot;RIGHT&quot;, KeyCode.D);</span>
+<span class="fc" id="L51">        keyBindings.put(&quot;INTERACT&quot;, KeyCode.E);</span>
+<span class="fc" id="L52">        keyBindings.put(&quot;MENU&quot;, KeyCode.ESCAPE);</span>
+<span class="fc" id="L53">        keyBindings.put(&quot;SAVE&quot;, KeyCode.F2);</span>
+<span class="fc" id="L54">    }</span>
+
+<span class="nc" id="L56">    public static GameState getCurrentState() { return currentState; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

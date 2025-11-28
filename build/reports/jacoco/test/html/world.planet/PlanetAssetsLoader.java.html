@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlanetAssetsLoader.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">world.planet</a> &gt; <span class="el_source">PlanetAssetsLoader.java</span></div><h1>PlanetAssetsLoader.java</h1><pre class="source lang-java linenums">package world.planet;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.Pane;
+import world.asset.DecorData;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Chargeur responsable de la création et de l’assemblage de tous les assets visuels
+ * nécessaires au rendu d’un environnement planétaire.
+ *
+ * &lt;p&gt;
+ * Cette classe prend en charge :
+ * &lt;ul&gt;
+ *     &lt;li&gt;le chargement de l’image d’arrière-plan ;&lt;/li&gt;
+ *     &lt;li&gt;l’intégration des éléments de décor placés devant ou derrière l’arrière-plan ;&lt;/li&gt;
+ *     &lt;li&gt;la gestion automatique de la taille et de la position des nœuds graphiques.&lt;/li&gt;
+ * &lt;/ul&gt;
+ *
+ * &lt;p&gt;
+ * Le chargeur construit un {@link Pane} entièrement prêt à être intégré dans le
+ * graphe de scène JavaFX. Aucun système de cache n’est utilisé : chaque appel
+ * reconstruit complètement l’arborescence graphique.
+ * &lt;/p&gt;
+ *
+ * &lt;p&gt;&lt;b&gt;Important :&lt;/b&gt; tous les chemins de ressources doivent pointer vers des
+ * fichiers disponibles dans le classpath de l’application
+ * (ex. dans &lt;code&gt;/resources&lt;/code&gt;).&lt;/p&gt;
+ */
+<span class="nc" id="L31">public class PlanetAssetsLoader {</span>
+
+    /**
+     * Charge et assemble l’ensemble des composants graphiques constituant le
+     * décor d’une planète.
+     *
+     * @param bgPath     chemin vers la ressource de l’arrière-plan.
+     *                   Si {@code null}, aucun fond n’est ajouté.
+     * @param decorList  liste d’objets décrivant les éléments de décor.
+     *                   Chaque élément doit être une instance de {@link DecorData}.
+     *                   Peut être {@code null}.
+     * @param W          largeur virtuelle de la zone de rendu.
+     * @param H          hauteur virtuelle de la zone de rendu.
+     *
+     * @return un {@link Pane} entièrement assemblé, contenant les éléments graphiques
+     *         dans un ordre garantissant un rendu correct.
+     *
+     * @throws IllegalArgumentException si un élément de décor n’est pas de type {@link DecorData}.
+     * @throws RuntimeException si un asset graphique ne peut pas être chargé
+     *                          (chemin invalide ou ressource manquante).
+     *
+     * &lt;p&gt;&lt;b&gt;Ordre de rendu :&lt;/b&gt;&lt;/p&gt;
+     * &lt;ol&gt;
+     *     &lt;li&gt;Éléments de décor situés derrière l’arrière-plan.&lt;/li&gt;
+     *     &lt;li&gt;L’image d’arrière-plan (si fournie).&lt;/li&gt;
+     *     &lt;li&gt;Éléments de décor situés au-dessus de l’arrière-plan.&lt;/li&gt;
+     * &lt;/ol&gt;
+     */
+    public Pane load(String bgPath, List&lt;?&gt; decorList, double W, double H) {
+<span class="nc" id="L60">        Pane root = new Pane();</span>
+<span class="nc" id="L61">        root.setPrefSize(W, H);</span>
+
+<span class="nc" id="L63">        ImageView bgView = null;</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        if (bgPath != null) {</span>
+<span class="nc" id="L65">            Image bg = new Image(getClass().getResourceAsStream(bgPath));</span>
+<span class="nc" id="L66">            bgView = new ImageView(bg);</span>
+<span class="nc" id="L67">            bgView.setFitWidth(W);</span>
+<span class="nc" id="L68">            bgView.setFitHeight(H);</span>
+        }
+
+<span class="nc" id="L71">        List&lt;ImageView&gt; decorBehind = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L72">        List&lt;ImageView&gt; decorFront = new ArrayList&lt;&gt;();</span>
+
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (decorList != null) {</span>
+<span class="nc bnc" id="L75" title="All 2 branches missed.">            for (Object obj : decorList) {</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">                if (obj instanceof DecorData d) {</span>
+<span class="nc" id="L77">                    ImageView v = new ImageView(new Image(getClass().getResourceAsStream(d.path)));</span>
+<span class="nc" id="L78">                    v.setLayoutX(d.x);</span>
+<span class="nc" id="L79">                    v.setLayoutY(d.y);</span>
+<span class="nc bnc" id="L80" title="All 2 branches missed.">                    if (d.width &gt; 0) v.setFitWidth(d.width);</span>
+<span class="nc bnc" id="L81" title="All 2 branches missed.">                    if (d.height &gt; 0) v.setFitHeight(d.height);</span>
+
+<span class="nc bnc" id="L83" title="All 2 branches missed.">                    if (d.aboveBackground) decorFront.add(v);</span>
+<span class="nc" id="L84">                    else decorBehind.add(v);</span>
+                }
+<span class="nc" id="L86">            }</span>
+        }
+
+        // add dans le bon ordre
+<span class="nc bnc" id="L90" title="All 2 branches missed.">        for (ImageView v : decorBehind) root.getChildren().add(v);</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        if (bgView != null) root.getChildren().add(bgView);</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">        for (ImageView v : decorFront) root.getChildren().add(v);</span>
+
+<span class="nc" id="L94">        return root;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

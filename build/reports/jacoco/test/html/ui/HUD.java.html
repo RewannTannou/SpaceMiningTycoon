@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HUD.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">HUD.java</span></div><h1>HUD.java</h1><pre class="source lang-java linenums">package ui;
+
+import entities.Ressource;
+import entities.Tool;
+import game.GameState;
+import javafx.animation.FadeTransition;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.util.Duration;
+
+import java.util.*;
+import world.planet.Planet;
+import static game.GameState.currentState;
+
+<span class="nc" id="L16">public class HUD {</span>
+
+    private static HUD currentHud;
+
+<span class="nc" id="L20">    public static HUD getHud() { return currentHud; }</span>
+
+<span class="nc" id="L22">    public static void setHud(HUD hud) { HUD.currentHud = hud; }</span>
+
+    public static void staticStartMining() {
+<span class="nc bnc" id="L25" title="All 2 branches missed.">        if (currentHud != null) currentHud.startMining();</span>
+<span class="nc" id="L26">    }</span>
+
+<span class="nc" id="L28">    private static final Color COLOR_TEXT = Color.rgb(180, 220, 255);</span>
+<span class="nc" id="L29">    private static final Color COLOR_FRAME = Color.rgb(60, 130, 255, 0.4);</span>
+<span class="nc" id="L30">    private static final Color COLOR_BG = Color.rgb(5, 15, 30, 0.55);</span>
+<span class="nc" id="L31">    private static final Font FONT_TITLE = Font.font(&quot;Consolas&quot;, 18);</span>
+<span class="nc" id="L32">    private static final Font FONT_NORMAL = Font.font(&quot;Consolas&quot;, 14);</span>
+<span class="nc" id="L33">    private static final Font FONT_SMALL = Font.font(&quot;Consolas&quot;, 12);</span>
+
+    private static class Notification {
+        String text;
+        long startTime;
+<span class="nc" id="L38">        final long duration = 3000;</span>
+<span class="nc" id="L39">        float opacity = 1f;</span>
+
+<span class="nc" id="L41">        Notification(String t) {</span>
+<span class="nc" id="L42">            this.text = t;</span>
+<span class="nc" id="L43">            this.startTime = System.currentTimeMillis();</span>
+<span class="nc" id="L44">        }</span>
+    }
+
+<span class="nc" id="L47">    private final List&lt;Notification&gt; notifications = new ArrayList&lt;&gt;();</span>
+
+
+<span class="nc" id="L50">    private boolean mining = false;</span>
+<span class="nc" id="L51">    private float miningProgress = 0;</span>
+
+<span class="nc" id="L53">    private long gameStartTime = System.currentTimeMillis();</span>
+
+
+    public void addNotification(String msg) {
+<span class="nc" id="L57">        notifications.add(new Notification(msg));</span>
+<span class="nc" id="L58">    }</span>
+
+    public void startMining() {
+<span class="nc" id="L61">        mining = true;</span>
+<span class="nc" id="L62">        miningProgress = 0;</span>
+<span class="nc" id="L63">    }</span>
+
+    public void updateMiningProgress(float p) {
+<span class="nc" id="L66">        miningProgress = Math.max(0, Math.min(1, p));</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        if (miningProgress &gt;= 1) mining = false;</span>
+<span class="nc" id="L68">    }</span>
+
+    public void stopMining() {
+<span class="nc" id="L71">        mining = false;</span>
+<span class="nc" id="L72">        miningProgress = 0;</span>
+<span class="nc" id="L73">    }</span>
+
+    public void render(GraphicsContext gc) {
+<span class="nc" id="L76">        renderInfoPanel(gc);</span>
+<span class="nc" id="L77">        renderTools(gc);</span>
+<span class="nc" id="L78">        renderInventory(gc);</span>
+<span class="nc" id="L79">        renderNotifications(gc);</span>
+<span class="nc" id="L80">        renderMiningBar(gc);</span>
+<span class="nc" id="L81">    }</span>
+
+    private void renderInfoPanel(GraphicsContext gc) {
+<span class="nc" id="L84">        gc.setFill(COLOR_BG);</span>
+<span class="nc" id="L85">        gc.fillRoundRect(15, 15, 420, 140, 15, 15);</span>
+
+<span class="nc" id="L87">        gc.setStroke(COLOR_FRAME);</span>
+<span class="nc" id="L88">        gc.strokeRoundRect(15, 15, 420, 140, 15, 15);</span>
+
+<span class="nc" id="L90">        gc.setFont(FONT_TITLE);</span>
+<span class="nc" id="L91">        gc.setFill(COLOR_TEXT);</span>
+
+<span class="nc" id="L93">        gc.fillText(&quot;⟢ SYSTEM STATUS&quot;, 30, 40);</span>
+
+<span class="nc" id="L95">        gc.setFont(FONT_NORMAL);</span>
+<span class="nc" id="L96">        gc.fillText(&quot;Planet : &quot; + currentState.currentPlanet.getName(), 30, 70);</span>
+<span class="nc" id="L97">        gc.fillText(&quot;Player level : &quot; + currentState.researchLevel, 30, 95);</span>
+
+        //long timePlayedSec = (System.currentTimeMillis() - gameStartTime) / 1000;
+        //gc.fillText(&quot;Playtime : &quot; + timePlayedSec + &quot;s&quot;, 30, 120);
+
+<span class="nc" id="L102">        gc.fillText(&quot;Credits : &quot; + (int) currentState.credits, 250, 70);</span>
+
+<span class="nc" id="L104">        float w = currentState.ship.getCurrentWeight();</span>
+<span class="nc" id="L105">        float max = currentState.ship.getCapacity();</span>
+<span class="nc" id="L106">        gc.fillText(&quot;Cargo : &quot; + w + &quot; / &quot; + max, 250, 95);</span>
+<span class="nc" id="L107">    }</span>
+
+    private void renderTools(GraphicsContext gc) {
+
+<span class="nc" id="L111">        List&lt;Tool&gt; tools = currentState.ship.getTools();</span>
+
+        // Calcul dynamique de la hauteur
+<span class="nc" id="L114">        int baseHeight = 60;    // marge + header</span>
+<span class="nc" id="L115">        int lineHeight = 22;    // hauteur par outil</span>
+<span class="nc" id="L116">        int itemCount = Math.max(1, tools.size());</span>
+<span class="nc" id="L117">        int dynamicHeight = baseHeight + (itemCount * lineHeight) + 20; // padding bas</span>
+
+<span class="nc" id="L119">        double x = 470;</span>
+<span class="nc" id="L120">        double y = 15;</span>
+<span class="nc" id="L121">        double w = 300;</span>
+<span class="nc" id="L122">        double h = dynamicHeight;</span>
+
+        // Fond du panneau
+<span class="nc" id="L125">        gc.setFill(COLOR_BG);</span>
+<span class="nc" id="L126">        gc.fillRoundRect(x, y, w, h, 15, 15);</span>
+
+        // Bordure
+<span class="nc" id="L129">        gc.setStroke(COLOR_FRAME);</span>
+<span class="nc" id="L130">        gc.strokeRoundRect(x, y, w, h, 15, 15);</span>
+
+        // Titre
+<span class="nc" id="L133">        gc.setFont(FONT_TITLE);</span>
+<span class="nc" id="L134">        gc.setFill(COLOR_TEXT);</span>
+<span class="nc" id="L135">        gc.fillText(&quot;🛠 TOOLS&quot;, x + 20, y + 30);</span>
+
+        // Contenu
+<span class="nc" id="L138">        gc.setFont(FONT_NORMAL);</span>
+<span class="nc" id="L139">        int drawY = (int) (y + 65);</span>
+
+<span class="nc bnc" id="L141" title="All 2 branches missed.">        if (tools.isEmpty()) {</span>
+<span class="nc" id="L142">            gc.fillText(&quot;(none)&quot;, x + 20, drawY);</span>
+<span class="nc" id="L143">            return;</span>
+        }
+
+<span class="nc bnc" id="L146" title="All 2 branches missed.">        for (Tool t : tools) {</span>
+<span class="nc" id="L147">            gc.fillText(&quot;- &quot; + t.getName() + &quot; [LVL &quot; + t.getLevel() + &quot;]&quot;,</span>
+                    x + 20, drawY);
+<span class="nc" id="L149">            drawY += lineHeight;</span>
+<span class="nc" id="L150">        }</span>
+<span class="nc" id="L151">    }</span>
+
+    private void renderInventory(GraphicsContext gc) {
+
+<span class="nc" id="L155">        Map&lt;Ressource, Integer&gt; inv = currentState.ship.getInventory();</span>
+
+        // Calcul dynamique de la hauteur
+<span class="nc" id="L158">        int baseHeight = 80;     // espace pour le header + marge</span>
+<span class="nc" id="L159">        int lineHeight = 22;     // hauteur par ligne d'item</span>
+<span class="nc" id="L160">        int itemCount = Math.max(1, inv.size());  // min 1 pour &quot;(empty)&quot;</span>
+<span class="nc" id="L161">        int dynamicHeight = baseHeight + (itemCount * lineHeight) + 20; // padding bas</span>
+
+<span class="nc" id="L163">        double x = 1550;</span>
+<span class="nc" id="L164">        double y = 15;</span>
+<span class="nc" id="L165">        double w = 350;</span>
+<span class="nc" id="L166">        double h = dynamicHeight;</span>
+
+        // Fond dynamique
+<span class="nc" id="L169">        gc.setFill(COLOR_BG);</span>
+<span class="nc" id="L170">        gc.fillRoundRect(x, y, w, h, 15, 15);</span>
+
+<span class="nc" id="L172">        gc.setStroke(COLOR_FRAME);</span>
+<span class="nc" id="L173">        gc.strokeRoundRect(x, y, w, h, 15, 15);</span>
+
+        // Titre
+<span class="nc" id="L176">        gc.setFont(FONT_TITLE);</span>
+<span class="nc" id="L177">        gc.setFill(COLOR_TEXT);</span>
+<span class="nc" id="L178">        gc.fillText(&quot;CARGO HOLD&quot;, x + 20, y + 30);</span>
+
+        // Contenu
+<span class="nc" id="L181">        gc.setFont(FONT_NORMAL);</span>
+<span class="nc" id="L182">        int drawY = (int) (y + 65);</span>
+
+<span class="nc bnc" id="L184" title="All 2 branches missed.">        if (inv.isEmpty()) {</span>
+<span class="nc" id="L185">            gc.fillText(&quot;(empty)&quot;, x + 20, drawY);</span>
+<span class="nc" id="L186">            return;</span>
+        }
+
+<span class="nc bnc" id="L189" title="All 2 branches missed.">        for (Map.Entry&lt;Ressource, Integer&gt; e : inv.entrySet()) {</span>
+<span class="nc" id="L190">            gc.fillText(e.getKey().getName() + &quot; : &quot; + e.getValue(), x + 20, drawY);</span>
+<span class="nc" id="L191">            drawY += lineHeight;</span>
+<span class="nc" id="L192">        }</span>
+<span class="nc" id="L193">    }</span>
+
+
+    private void renderNotifications(GraphicsContext gc) {
+
+<span class="nc" id="L198">        int y = 850;</span>
+<span class="nc" id="L199">        Iterator&lt;Notification&gt; iter = notifications.iterator();</span>
+
+<span class="nc bnc" id="L201" title="All 2 branches missed.">        while (iter.hasNext()) {</span>
+<span class="nc" id="L202">            Notification n = iter.next();</span>
+<span class="nc" id="L203">            long alive = System.currentTimeMillis() - n.startTime;</span>
+
+<span class="nc bnc" id="L205" title="All 2 branches missed.">            if (alive &gt; n.duration) {</span>
+<span class="nc" id="L206">                iter.remove();</span>
+<span class="nc" id="L207">                continue;</span>
+            }
+
+<span class="nc" id="L210">            float alpha = 1f;</span>
+<span class="nc bnc" id="L211" title="All 2 branches missed.">            if (alive &gt; n.duration - 800) {</span>
+<span class="nc" id="L212">                alpha = (n.duration - alive) / 800f;</span>
+            }
+
+            // Mesure automatique du texte
+<span class="nc" id="L216">            javafx.scene.text.Text textMeasure = new javafx.scene.text.Text(n.text);</span>
+<span class="nc" id="L217">            textMeasure.setFont(FONT_NORMAL);</span>
+<span class="nc" id="L218">            double textWidth = textMeasure.getLayoutBounds().getWidth();</span>
+
+<span class="nc" id="L220">            double padding = 20;</span>
+<span class="nc" id="L221">            double boxWidth = textWidth + padding * 2;</span>
+<span class="nc" id="L222">            double boxHeight = 30;</span>
+
+<span class="nc" id="L224">            double x = 20;</span>
+<span class="nc" id="L225">            double boxY = y - 20;</span>
+
+<span class="nc" id="L227">            gc.setGlobalAlpha(alpha);</span>
+
+            // Rectangle auto-largeur
+<span class="nc" id="L230">            gc.setFill(Color.rgb(20, 60, 130, 0.7));</span>
+<span class="nc" id="L231">            gc.fillRoundRect(x, boxY, boxWidth, boxHeight, 10, 10);</span>
+
+<span class="nc" id="L233">            gc.setFill(Color.WHITE);</span>
+<span class="nc" id="L234">            gc.setFont(FONT_NORMAL);</span>
+<span class="nc" id="L235">            gc.fillText(n.text, x + padding, y);</span>
+
+<span class="nc" id="L237">            gc.setGlobalAlpha(1);</span>
+<span class="nc" id="L238">            y -= 40;</span>
+<span class="nc" id="L239">        }</span>
+<span class="nc" id="L240">    }</span>
+
+
+    private void renderMiningBar(GraphicsContext gc) {
+<span class="nc bnc" id="L244" title="All 2 branches missed.">        if (!mining) return;</span>
+
+<span class="nc" id="L246">        double x = 600;</span>
+<span class="nc" id="L247">        double y = 950;</span>
+<span class="nc" id="L248">        double w = 700;</span>
+<span class="nc" id="L249">        double h = 20;</span>
+
+<span class="nc" id="L251">        gc.setFill(Color.rgb(40, 80, 150, 0.4));</span>
+<span class="nc" id="L252">        gc.fillRoundRect(x, y, w, h, 10, 10);</span>
+
+<span class="nc" id="L254">        gc.setFill(Color.CYAN);</span>
+<span class="nc" id="L255">        gc.fillRoundRect(x, y, w * miningProgress, h, 10, 10);</span>
+
+<span class="nc" id="L257">        gc.setStroke(Color.WHITE);</span>
+<span class="nc" id="L258">        gc.strokeRoundRect(x, y, w, h, 10, 10);</span>
+
+<span class="nc" id="L260">        gc.setFont(FONT_NORMAL);</span>
+<span class="nc" id="L261">        gc.setFill(Color.WHITE);</span>
+<span class="nc" id="L262">        gc.fillText(&quot;Mining &quot; + (int) (miningProgress * 100) + &quot;%&quot;, x, y - 8);</span>
+<span class="nc" id="L263">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlanetAudio.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">world.planet</a> &gt; <span class="el_source">PlanetAudio.java</span></div><h1>PlanetAudio.java</h1><pre class="source lang-java linenums">package world.planet;
+
+import javafx.scene.media.AudioClip;
+
+/**
+ * Gère la lecture de l’ambiance sonore associée à une planète.
+ *
+ * &lt;p&gt;
+ * Cette classe encapsule le chargement et le contrôle d’un fichier audio
+ * utilisé comme musique ou ambiance de fond. Elle utilise un {@link AudioClip},
+ * ce qui permet une lecture légère, simple et en boucle continue.
+ * &lt;/p&gt;
+ *
+ * &lt;p&gt;&lt;b&gt;Note :&lt;/b&gt; Cette classe ne gère pas le volume, les transitions,
+ * ni les effets audio. Elle se concentre uniquement sur le chargement et la lecture.&lt;/p&gt;
+ */
+<span class="nc" id="L17">public class PlanetAudio {</span>
+    private AudioClip clip;
+
+    /**
+     * Charge un fichier audio à partir de son chemin dans les ressources.
+     *
+     * @param path Le chemin du fichier audio au sein du classpath.
+     *             Si la valeur est {@code null}, aucun chargement n'est effectué.
+     *
+     * &lt;p&gt;
+     * Le fichier est automatiquement configuré pour être joué en boucle
+     * (cycle infini).
+     * &lt;/p&gt;
+     *
+     * @throws RuntimeException si la ressource audio n'est pas trouvée
+     *                          ou si son chargement échoue.
+     */
+    public void load(String path) {
+<span class="nc bnc" id="L35" title="All 2 branches missed.">        if (path == null) return;</span>
+<span class="nc" id="L36">        clip = new AudioClip(getClass().getResource(path).toExternalForm());</span>
+<span class="nc" id="L37">        clip.setCycleCount(AudioClip.INDEFINITE);</span>
+<span class="nc" id="L38">    }</span>
+
+    /**
+     * Lance la lecture du clip audio chargé.
+     * Si aucun clip n’est chargé, l’appel est ignoré.
+     */
+    public void play() {
+<span class="nc bnc" id="L45" title="All 2 branches missed.">        if (clip != null) clip.play();</span>
+<span class="nc" id="L46">    }</span>
+
+    /**
+     * Arrête la lecture du clip audio.
+     * Si aucun clip n’est chargé, l’appel est ignoré.
+     */
+    public void stop() {
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (clip != null) clip.stop();</span>
+<span class="nc" id="L54">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

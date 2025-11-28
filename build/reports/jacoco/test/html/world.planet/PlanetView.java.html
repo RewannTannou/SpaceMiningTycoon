@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PlanetView.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">world.planet</a> &gt; <span class="el_source">PlanetView.java</span></div><h1>PlanetView.java</h1><pre class="source lang-java linenums">package world.planet;
+
+import javafx.scene.Group;
+import javafx.scene.Scene;
+import javafx.scene.layout.Pane;
+import javafx.geometry.Point2D;
+import javafx.stage.Screen;
+import javafx.geometry.Rectangle2D;
+
+import java.security.cert.PolicyNode;
+
+/**
+ * Gère la création, l’affichage et la mise à l’échelle adaptative
+ * d’une vue de planète dans une scène JavaFX.
+ *
+ * &lt;p&gt;
+ * Cette classe encapsule :
+ * &lt;ul&gt;
+ *     &lt;li&gt;Un conteneur racine représentant l’espace virtuel 1920×1080.&lt;/li&gt;
+ *     &lt;li&gt;Un groupe capable d’être mis à l’échelle dynamiquement.&lt;/li&gt;
+ *     &lt;li&gt;Un conteneur externe permettant de centrer et ajuster la vue.&lt;/li&gt;
+ * &lt;/ul&gt;
+ *
+ * &lt;p&gt;
+ * L’objectif principal est de garantir que la scène virtuelle conserve ses proportions,
+ * peu importe la taille de la fenêtre réelle.
+ * &lt;/p&gt;
+ */
+<span class="nc" id="L29">public class PlanetView {</span>
+
+    private Pane rootPane;
+    private Group scaled;
+    private Pane container;
+    private Scene scene;
+
+    /**
+     * Initialise la hiérarchie graphique de la vue.
+     *
+     * @param root Le panneau racine représentant la scène virtuelle (1920×1080).
+     */
+    public void initialize(Pane root) {
+<span class="nc" id="L42">        this.rootPane = root;</span>
+<span class="nc" id="L43">        this.scaled = new Group(rootPane);</span>
+<span class="nc" id="L44">        this.container = new Pane(scaled);</span>
+<span class="nc" id="L45">    }</span>
+
+    /**
+     * Construit la scène JavaFX contenant la vue de la planète.
+     *
+     * @return Une scène nouvellement créée de taille 1920×1080, automatiquement mise à l’échelle.
+     */
+    public Scene buildScene() {
+<span class="nc" id="L53">        Rectangle2D bounds = Screen.getPrimary().getVisualBounds();</span>
+<span class="nc" id="L54">        this.scene = new Scene(container, bounds.getWidth(), bounds.getHeight());</span>
+<span class="nc" id="L55">        scene.widthProperty().addListener((obs, o, n) -&gt; adjustScale());</span>
+<span class="nc" id="L56">        scene.heightProperty().addListener((obs, o, n) -&gt; adjustScale());</span>
+<span class="nc" id="L57">        adjustScale();</span>
+<span class="nc" id="L58">        return this.scene;</span>
+    }
+
+    /**
+     * Convertit des coordonnées écran en coordonnées virtuelles (avant mise à l’échelle).
+     *
+     * @param sx Position X en coordonnées écran.
+     * @param sy Position Y en coordonnées écran.
+     * @return Un point exprimé dans l’espace virtuel (coordonnées logiques).
+     */
+    public Point2D toVirtual(double sx, double sy) {
+<span class="nc" id="L69">        return rootPane.sceneToLocal(sx, sy);</span>
+    }
+
+    /**
+     * Ajuste dynamiquement l’échelle et le centrage de la vue
+     * pour conserver les proportions du rendu virtuel 1920×1080.
+     * &lt;p&gt;
+     * Cette méthode doit être appelée lorsqu’une variation de taille
+     * de la fenêtre est détectée.
+     * &lt;/p&gt;
+     */
+    public void adjustScale() {
+<span class="nc bnc" id="L81" title="All 2 branches missed.">        if (scene == null) return;</span>
+
+<span class="nc" id="L83">        double sw = scene.getWidth();</span>
+<span class="nc" id="L84">        double sh = scene.getHeight();</span>
+
+<span class="nc" id="L86">        double scale = Math.min(sw / 1920, sh / 1080);</span>
+
+<span class="nc" id="L88">        scaled.setScaleX(scale);</span>
+<span class="nc" id="L89">        scaled.setScaleY(scale);</span>
+
+<span class="nc" id="L91">        double ox = (sw - 1920 * scale) / 2;</span>
+<span class="nc" id="L92">        double oy = (sh - 1080 * scale) / 2;</span>
+
+<span class="nc" id="L94">        container.setLayoutX(ox);</span>
+<span class="nc" id="L95">        container.setLayoutY(oy);</span>
+<span class="nc" id="L96">    }</span>
+
+    public Pane getRootPane() {
+<span class="nc" id="L99">        return this.rootPane;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

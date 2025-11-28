@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Wall.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">world</a> &gt; <span class="el_source">Wall.java</span></div><h1>Wall.java</h1><pre class="source lang-java linenums">package world;
+
+import javafx.geometry.Point2D;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Polygon;
+import java.util.ArrayList;
+import java.util.List;
+import javafx.scene.canvas.GraphicsContext;
+import static game.GameState.DEBUG;
+
+public class Wall {
+<span class="nc" id="L12">    private static final int[] coords = new int[] {</span>
+            740, 849, 834, 847, 851, 861, 850, 882, 1047, 882, 1047, 860,
+            1057, 852, 1156, 855, 1155, 827, 1176, 818, 1250, 815, 1259, 802,
+            1275, 798, 1315, 799, 1318, 825, 1270, 848, 1337, 845, 1370, 818,
+            1371, 745, 1339, 738, 1334, 617, 1353, 599, 1364, 595, 1362, 540,
+            1342, 530, 1341, 571, 1311, 592, 1254, 592, 1250, 556, 1083, 551,
+            1080, 512, 1060, 511, 1055, 514, 1036, 505, 1031, 495, 871, 488,
+            872, 500, 864, 508, 855, 512, 848, 514, 837, 504, 821, 503, 821,
+            542, 815, 550, 809, 551, 654, 554, 653, 594, 592, 596, 559, 574,
+            558, 530, 548, 540, 542, 596, 564, 618, 563, 732, 557, 740, 531,
+            741, 528, 803, 529, 817, 561, 838, 630, 844, 632, 825, 645, 816,
+            722, 816, 732, 824, 742, 828, 739, 849
+    };
+<span class="nc" id="L25">    private static Wall walls = new Wall();</span>
+
+<span class="nc" id="L27">    private final Polygon mainPolygon = new Polygon();</span>
+<span class="nc" id="L28">    private final List&lt;Polygon&gt; internalWalls = new ArrayList&lt;&gt;();</span>
+
+<span class="nc" id="L30">    public Wall() { this(coords); }</span>
+<span class="nc" id="L31">    public Wall(int[] coords) {</span>
+<span class="nc bnc" id="L32" title="All 2 branches missed.">        for (int i = 0; i &lt; coords.length; i += 2) mainPolygon.getPoints().addAll((double) coords[i], (double) coords[i + 1]);</span>
+<span class="nc" id="L33">    }</span>
+
+    /**
+     * Vérifie si la hitbox du joueur est entièrement à l'intérieur du polygone principal
+     */
+    public boolean isInsideMainPolygon(double centerX, double centerY, double w, double h) {
+<span class="nc" id="L39">        double halfW = w / 2;</span>
+<span class="nc" id="L40">        double halfH = h / 2;</span>
+
+        // Vérifie les 4 coins de la hitbox \\
+<span class="nc" id="L43">        double[][] corners = {</span>
+                {centerX - halfW, centerY - halfH},
+                {centerX + halfW, centerY - halfH},
+                {centerX - halfW, centerY + halfH},
+                {centerX + halfW, centerY + halfH}
+        };
+
+<span class="nc bnc" id="L50" title="All 4 branches missed.">        for (double[] corner : corners) if (!mainPolygon.contains(corner[0], corner[1])) return false; // verification de collision avec le mur principal \\</span>
+<span class="nc bnc" id="L51" title="All 4 branches missed.">        for (Polygon p : internalWalls) if (polygonIntersectsBox(p, centerX - halfW, centerY - halfH, w, h)) return false; // verification de collision avec les murs internes \\</span>
+<span class="nc" id="L52">        return true;</span>
+    }
+
+<span class="nc" id="L55">    public Polygon getMainPolygon() { return this.mainPolygon; }</span>
+
+<span class="nc" id="L57">    public List&lt;Polygon&gt; getInternalWalls() { return internalWalls; }</span>
+
+    private boolean polygonIntersectsBox(Polygon poly, double x, double y, double w, double h) {
+<span class="nc" id="L60">        List&lt;Double&gt; pts = poly.getPoints();</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        for (int i = 0; i &lt; pts.size(); i += 2) {</span>
+<span class="nc" id="L62">            double px = pts.get(i);</span>
+<span class="nc" id="L63">            double py = pts.get(i + 1);</span>
+<span class="nc bnc" id="L64" title="All 8 branches missed.">            if (px &gt;= x &amp;&amp; px &lt;= x + w &amp;&amp; py &gt;= y &amp;&amp; py &lt;= y + h) return true;</span>
+        }
+<span class="nc" id="L66">        return false;</span>
+    }
+
+    public void addInternalWall(List&lt;Point2D&gt; wallPoints) {
+<span class="nc" id="L70">        Polygon p = new Polygon();</span>
+<span class="nc bnc" id="L71" title="All 2 branches missed.">        for (Point2D pt : wallPoints) p.getPoints().addAll(pt.getX(), pt.getY());</span>
+<span class="nc" id="L72">        internalWalls.add(p);</span>
+<span class="nc" id="L73">    }</span>
+
+    // Static \\
+<span class="nc" id="L76">    public static Wall getWalls() { return walls; }</span>
+
+    public static void displayWall(GraphicsContext gc) {
+<span class="nc" id="L79">        if (!DEBUG) return;</span>
+        gc.setStroke(Color.RED);
+        gc.setLineWidth(2);
+        List&lt;Double&gt; pts = walls.getMainPolygon().getPoints();
+        for (int i = 0; i &lt; pts.size(); i += 2) {
+            double x1 = pts.get(i);
+            double y1 = pts.get(i + 1);
+            double x2 = pts.get((i + 2) % pts.size());
+            double y2 = pts.get((i + 3) % pts.size());
+            gc.strokeLine(x1, y1, x2, y2);
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

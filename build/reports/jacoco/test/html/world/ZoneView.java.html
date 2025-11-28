@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ZoneView.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">world</a> &gt; <span class="el_source">ZoneView.java</span></div><h1>ZoneView.java</h1><pre class="source lang-java linenums">package world;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import entities.Player;
+import javafx.scene.canvas.GraphicsContext;
+import java.util.Random;
+import static game.GameState.DEBUG;
+
+<span class="nc" id="L10">public class ZoneView {</span>
+<span class="nc" id="L11">    private static double pulseTimer = 0;</span>
+<span class="nc" id="L12">    private static Random rnd = new Random();</span>
+<span class="nc" id="L13">    private static Zone hoveredZone = null;</span>
+
+<span class="nc" id="L15">    public static Zone getHoveredZone() { return hoveredZone; }</span>
+
+<span class="nc" id="L17">    public static void setHoveredZone() { hoveredZone = null; }</span>
+<span class="nc" id="L18">    public static void setHoveredZone(Zone z) { hoveredZone = z; }</span>
+
+    public static void render(GraphicsContext gc, Player player) {
+<span class="nc" id="L21">        renderZoneBox(gc);</span>
+<span class="nc" id="L22">        renderZoneEffects(1/60.0, gc, player);   // GESTION VISUELLE DES ZONE \\</span>
+<span class="nc" id="L23">    }</span>
+
+    private static void renderZoneBox(GraphicsContext gc) {
+<span class="nc" id="L26">        if (!DEBUG) return;</span>
+        gc.setStroke(Color.YELLOW);
+        gc.setLineWidth(2);
+        for (Zone z : Zone.getZones()) {
+            gc.strokeRect(z.getX(), z.getY(), z.getWidth(), z.getHeight());
+        }
+
+        if (getHoveredZone() != null) {
+            gc.setStroke(Color.BLUE);
+            gc.setLineWidth(2);
+            gc.strokeRect(hoveredZone.getX(), hoveredZone.getY(), hoveredZone.getWidth(), hoveredZone.getHeight());
+        }
+    }
+
+<span class="nc" id="L40">    private static void renderZoneEffects(double dt, GraphicsContext gc, Player player) { renderZoneEffects(dt, gc, player, false); }</span>
+    private static void renderZoneEffects(double dt, GraphicsContext gc, Player player, boolean activeParticuleEffect) {
+<span class="nc" id="L42">        pulseTimer += dt;</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        for (Zone z : Zone.getZones()) {</span>
+<span class="nc" id="L44">            double centerX = z.getX() + z.getWidth() / 2;</span>
+<span class="nc" id="L45">            double centerY = z.getY() + z.getHeight() / 2;</span>
+
+            // Halo \\
+<span class="nc" id="L48">            double pulse = 0.5 + Math.sin(pulseTimer * 2) * 0.5;  // 0 - 1 \\</span>
+<span class="nc" id="L49">            double haloRadius = Math.max(z.getWidth(), z.getHeight()) * 0.9; // Taille du halo \\</span>
+
+<span class="nc" id="L51">            gc.setFill(Color.color(1, 1, 0, 0.10 * pulse)); // Couleur halo</span>
+<span class="nc" id="L52">            gc.fillOval(centerX - haloRadius / 2, centerY - haloRadius / 2, haloRadius, haloRadius);</span>
+
+            // Icon \\
+<span class="nc" id="L55">            gc.setFill(Color.color(1, 1, 0, 0.8));</span>
+<span class="nc" id="L56">            gc.setFont(Font.font(&quot;Arial&quot;, FontWeight.EXTRA_BOLD, 26));</span>
+<span class="nc" id="L57">            gc.fillText(z.getIcon(), centerX - 10, centerY + 10);</span>
+
+            // Particule effet si le joueur est trop loin \\
+<span class="nc bnc" id="L60" title="All 2 branches missed.">            if (!activeParticuleEffect) continue;</span>
+<span class="nc" id="L61">            double dist = player.getPosition().distance(centerX, centerY);</span>
+
+<span class="nc bnc" id="L63" title="All 2 branches missed.">            if (dist &gt; 200) drawGuidingParticles(centerX, centerY, dist, gc);</span>
+<span class="nc" id="L64">        }</span>
+<span class="nc" id="L65">    }</span>
+
+    private static void drawGuidingParticles(double zx, double zy, double dist, GraphicsContext gc) {
+<span class="nc" id="L68">        int count = 10;</span>
+
+<span class="nc bnc" id="L70" title="All 2 branches missed.">        for (int i = 0; i &lt; count; i++) {</span>
+<span class="nc" id="L71">            double angle = rnd.nextDouble() * Math.PI * 2;</span>
+<span class="nc" id="L72">            double radius = 80 + rnd.nextDouble() * 40;</span>
+
+<span class="nc" id="L74">            double px = zx + Math.cos(angle) * radius;</span>
+<span class="nc" id="L75">            double py = zy + Math.sin(angle) * radius;</span>
+
+<span class="nc" id="L77">            double dx = (zx - px) * 0.07;</span>
+<span class="nc" id="L78">            double dy = (zy - py) * 0.07;</span>
+
+            // Couleur \\
+<span class="nc" id="L81">            gc.setFill(Color.color(1, 1, 0, 0.4));</span>
+<span class="nc" id="L82">            gc.fillOval(px + dx, py + dy, 4, 4);</span>
+        }
+<span class="nc" id="L84">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

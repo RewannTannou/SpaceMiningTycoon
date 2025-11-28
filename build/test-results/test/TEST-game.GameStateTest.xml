@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="game.GameStateTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2025-11-21T12:51:22.536Z" hostname="LIAKOS" time="0.06">
+  <properties/>
+  <testcase name="testFullGameFlow()" classname="game.GameStateTest" time="0.038"/>
+  <testcase name="testToolUpgrade()" classname="game.GameStateTest" time="0.001"/>
+  <testcase name="testLoadShipDiscount()" classname="game.GameStateTest" time="0.001"/>
+  <testcase name="testShipCapacityLimit()" classname="game.GameStateTest" time="0.0"/>
+  <testcase name="testShipRemoveResource()" classname="game.GameStateTest" time="0.001"/>
+  <testcase name="testLoadShipSpeed()" classname="game.GameStateTest" time="0.0"/>
+  <testcase name="testLoadShipStock()" classname="game.GameStateTest" time="0.001"/>
+  <testcase name="testToolCostIncrease()" classname="game.GameStateTest" time="0.001"/>
+  <testcase name="testInitialShipIsSpeed()" classname="game.GameStateTest" time="0.0"/>
+  <testcase name="testInitialCredits()" classname="game.GameStateTest" time="0.001"/>
+  <testcase name="testAddDuplicateToolFails()" classname="game.GameStateTest" time="0.001"/>
+  <testcase name="testShipAddResource()" classname="game.GameStateTest" time="0.0"/>
+  <testcase name="testAddToolToShip()" classname="game.GameStateTest" time="0.001"/>
+  <testcase name="testStorageInitialization()" classname="game.GameStateTest" time="0.001"/>
+  <testcase name="testSellAllAddsCredits()" classname="game.GameStateTest" time="0.001"/>
+  <testcase name="testUpgradeShipCost()" classname="game.GameStateTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

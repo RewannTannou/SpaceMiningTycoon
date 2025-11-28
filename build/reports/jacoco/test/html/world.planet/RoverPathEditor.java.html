@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RoverPathEditor.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">world.planet</a> &gt; <span class="el_source">RoverPathEditor.java</span></div><h1>RoverPathEditor.java</h1><pre class="source lang-java linenums">package world.planet;
+
+import javafx.geometry.Point2D;
+import javafx.scene.input.MouseButton;
+import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import world.planet.PlanetView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Outil intégré pour créer/modifier le chemin du Rover directement sur la scène.
+ * - Clique gauche : ajouter un point
+ * - Clique droit : supprimer le dernier point
+ * - Les points sont affichés et imprimés pour copier-coller dans DEFAULT_PATH
+ */
+public class RoverPathEditor {
+
+    private final Pane pane;
+<span class="nc" id="L22">    private final List&lt;Point2D&gt; points = new ArrayList&lt;&gt;();</span>
+    private final PlanetView view;
+
+<span class="nc" id="L25">    public RoverPathEditor(Pane pane, PlanetView view) {</span>
+<span class="nc" id="L26">        this.pane = pane;</span>
+<span class="nc" id="L27">        this.view = view;</span>
+<span class="nc" id="L28">        initMouseListeners();</span>
+<span class="nc" id="L29">    }</span>
+
+    private void initMouseListeners() {
+<span class="nc" id="L32">        pane.setOnMouseClicked(e -&gt; {</span>
+<span class="nc" id="L33">            Point2D virtual = view.toVirtual(e.getSceneX(), e.getSceneY());</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">            if (e.getButton() == MouseButton.PRIMARY) {</span>
+<span class="nc" id="L35">                addPoint(virtual.getX(), virtual.getY());</span>
+<span class="nc bnc" id="L36" title="All 2 branches missed.">            } else if (e.getButton() == MouseButton.SECONDARY) {</span>
+<span class="nc" id="L37">                removeLastPoint();</span>
+            }
+<span class="nc" id="L39">        });</span>
+<span class="nc" id="L40">    }</span>
+
+    private void addPoint(double x, double y) {
+<span class="nc" id="L43">        Point2D p = new Point2D(x, y);</span>
+<span class="nc" id="L44">        points.add(p);</span>
+
+<span class="nc" id="L46">        Circle c = new Circle(x, y, 5, Color.RED);</span>
+<span class="nc" id="L47">        pane.getChildren().add(c);</span>
+
+<span class="nc" id="L49">        printPoints();</span>
+<span class="nc" id="L50">    }</span>
+
+    private void removeLastPoint() {
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (!points.isEmpty()) {</span>
+<span class="nc" id="L54">            points.remove(points.size() - 1);</span>
+<span class="nc" id="L55">            pane.getChildren().remove(pane.getChildren().size() - 1);</span>
+<span class="nc" id="L56">            printPoints();</span>
+        }
+<span class="nc" id="L58">    }</span>
+
+    private void printPoints() {
+<span class="nc" id="L61">        System.out.println(&quot;List.of(&quot;);</span>
+<span class="nc bnc" id="L62" title="All 2 branches missed.">        for (Point2D p : points) {</span>
+<span class="nc" id="L63">            System.out.printf(&quot;    new Point2D(%.0f, %.0f),%n&quot;, p.getX(), p.getY());</span>
+<span class="nc" id="L64">        }</span>
+<span class="nc" id="L65">        System.out.println(&quot;);&quot;);</span>
+<span class="nc" id="L66">    }</span>
+
+    /** Retourne la liste des points actuellement créés */
+    public List&lt;Point2D&gt; getPoints() {
+<span class="nc" id="L70">        return List.copyOf(points);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

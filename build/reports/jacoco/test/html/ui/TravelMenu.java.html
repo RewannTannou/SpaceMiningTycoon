@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TravelMenu.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">T-JAV-501-MPL_6</a> &gt; <a href="index.source.html" class="el_package">ui</a> &gt; <span class="el_source">TravelMenu.java</span></div><h1>TravelMenu.java</h1><pre class="source lang-java linenums">package ui;
+
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.VBox;
+import screens.GameScene;
+import world.planet.Planet;
+import static game.GameState.currentState;
+
+public class TravelMenu extends GameMenu {
+<span class="nc" id="L14">    private final VBox planetsBox = new VBox(10.0);</span>
+
+    public TravelMenu(GameScene game) {
+<span class="nc" id="L17">        super(&quot;Choose a landing site&quot;);</span>
+
+<span class="nc" id="L19">        this.planetsBox.setAlignment(Pos.CENTER);</span>
+<span class="nc" id="L20">        this.getChildren().add(planetsBox);</span>
+
+<span class="nc" id="L22">        Button close = new Button(&quot;Close&quot;);</span>
+<span class="nc" id="L23">        close.setOnAction((e) -&gt; this.hide());</span>
+<span class="nc" id="L24">        close.setStyle(&quot;-fx-font-size: 18px;-fx-padding: 8 20;-fx-background-color: linear-gradient(to bottom, #330000, #660000);-fx-text-fill: white;-fx-background-radius: 15;-fx-effect: dropshadow(gaussian, black, 10, 0.4, 0, 0);&quot;);</span>
+
+<span class="nc" id="L26">        this.getChildren().add(close);</span>
+
+<span class="nc" id="L28">        refresh(game);</span>
+<span class="nc" id="L29">    }</span>
+
+    public void refresh(GameScene game) {
+<span class="nc" id="L32">        this.planetsBox.getChildren().clear();</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        for (Planet planet : Planet.getPlanets()) {</span>
+<span class="nc" id="L34">            Label nameLabel = new Label(planet.getName() + &quot; - &quot; + planet.getResource().getName());</span>
+<span class="nc" id="L35">            nameLabel.setStyle(&quot;-fx-font-size: 24px;-fx-text-fill: #00E5FF;-fx-font-weight: bold;-fx-effect: dropshadow(gaussian, #003344, 5, 0.5, 0, 0);&quot;);</span>
+<span class="nc" id="L36">            nameLabel.setAlignment(Pos.CENTER);</span>
+<span class="nc" id="L37">            nameLabel.setMaxWidth(Double.MAX_VALUE);</span>
+
+<span class="nc" id="L39">            Button travelBtn = new Button(&quot;Land on &quot; + planet.getName());</span>
+<span class="nc" id="L40">            travelBtn.setStyle(&quot;-fx-font-size: 16px;-fx-padding: 8 25;-fx-background-color: linear-gradient(to bottom, #003344, #00AACC);-fx-text-fill: white;-fx-background-radius: 20;-fx-effect: dropshadow(gaussian, #003344, 8, 0.4, 0, 1);&quot;);</span>
+
+<span class="nc bnc" id="L42" title="All 2 branches missed.">            if (planet.getRequiredLevel() &gt; currentState.researchLevel) {</span>
+<span class="nc" id="L43">                travelBtn.setDisable(true);</span>
+<span class="nc" id="L44">                travelBtn.setText(&quot;Locked&quot;);</span>
+            } else {
+<span class="nc" id="L46">                travelBtn.addEventFilter(MouseEvent.MOUSE_RELEASED, (e) -&gt; {</span>
+<span class="nc bnc" id="L47" title="All 2 branches missed.">                    if (!travelBtn.isHover()) e.consume();</span>
+<span class="nc" id="L48">                });</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">                if (currentState.currentPlanet == planet) {</span>
+<span class="nc" id="L50">                    travelBtn.setDisable(true);</span>
+<span class="nc" id="L51">                    travelBtn.setText(&quot;Already here&quot;);</span>
+                }
+<span class="nc" id="L53">                travelBtn.setOnAction((e) -&gt; {</span>
+<span class="nc" id="L54">                    game.startTravelTo(planet);</span>
+<span class="nc" id="L55">                    this.hide();</span>
+<span class="nc" id="L56">                });</span>
+            }
+
+<span class="nc" id="L59">            VBox card = new VBox(10.0, nameLabel, travelBtn);</span>
+<span class="nc" id="L60">            card.setAlignment(Pos.CENTER);</span>
+<span class="nc" id="L61">            card.setStyle(&quot;-fx-background-color: rgba(0, 20, 40, 0.6);-fx-background-radius: 15;-fx-border-radius: 15;-fx-border-color: rgba(0, 255, 255, 0.3);-fx-border-width: 1.5;-fx-padding: 20;-fx-effect: dropshadow(gaussian, black, 20, 0.3, 0, 0);&quot;);</span>
+
+<span class="nc" id="L63">            this.planetsBox.getChildren().add(card);</span>
+<span class="nc" id="L64">        }</span>
+<span class="nc" id="L65">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
